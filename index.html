@@ -1,0 +1,2022 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>Mini Masters</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#17102b;--panel:#241843;--panel2:#2e1f57;--ink:#fff7e8;--mut:#cbbde8;--gold:#ffc233;--pink:#ff4d8d;--teal:#19d3c5;--line:#4a357f}
+html,body{margin:0;background:radial-gradient(1100px 600px at 50% -10%,#4b2a7a 0%,var(--bg) 55%);color:var(--ink);font-family:Nunito,system-ui,sans-serif}
+/* we never request fullscreen (black in the webview); if the host ever
+   puts us there, the backdrop must still be the game purple, not black */
+:fullscreen{background:var(--bg)}
+::backdrop{background:var(--bg)}
+body{padding:10px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));min-height:100dvh}
+button{font-family:inherit;cursor:pointer;color:inherit}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:2px 0 10px}
+h1{font-family:Bungee,cursive;font-size:clamp(22px,4.5vw,38px);margin:0;letter-spacing:.5px;text-shadow:0 3px 0 #7a2d6b,0 6px 14px #0008}
+h1 .y{color:var(--gold)}
+.seg{display:flex;background:#120b24;border:2px solid var(--line);border-radius:999px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;padding:9px 18px;border-radius:999px;font-weight:900;font-size:15px;min-height:42px;color:var(--mut)}
+.seg button.on{background:linear-gradient(180deg,#ffd75e,#ff9d1c);color:#3a1c00;box-shadow:0 2px 10px #ff9d1c66}
+.seg.small button{padding:7px 12px;font-size:13px;min-height:38px}
+.lbl{font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin-bottom:4px}
+.layout{display:grid;grid-template-columns:1fr 340px;gap:14px;align-items:start}
+.roster{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card{border:3px solid var(--line);border-radius:16px;overflow:hidden;background:var(--panel);padding:0;text-align:left;position:relative;transition:transform .12s,border-color .12s}
+.card:hover{transform:translateY(-2px)}
+.card.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ff9d1c,0 8px 24px #000a}
+.card img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;display:block;background:#333}
+.card .nm{padding:7px 9px 8px;font-weight:900;font-size:15px;line-height:1.1}
+.card .rl{padding:0 9px 9px;font-size:11.5px;color:var(--mut);font-weight:800;line-height:1.15}
+.detail{background:linear-gradient(180deg,var(--panel2),var(--panel));border:2px solid var(--line);border-radius:20px;padding:12px;position:sticky;top:8px}
+.detail .hero{width:100%;aspect-ratio:4/4.4;object-fit:cover;object-position:top;border-radius:14px;border:2px solid var(--gold);display:block;background:#333}
+.detail h2{font-family:Bungee,cursive;margin:10px 0 2px;font-size:26px}
+.detail .desc{color:var(--mut);font-weight:700;font-size:13.5px;margin:0 0 8px;line-height:1.35}
+.stat{display:grid;grid-template-columns:64px 1fr 26px;gap:8px;align-items:center;font-size:12px;font-weight:900;margin:4px 0}
+.bar{height:10px;background:#120b24;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold))}
+.moves{font-size:12.5px;font-weight:800;color:var(--mut);margin:8px 0 2px;line-height:1.45}
+.moves b{color:var(--ink)}
+.outfits{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:6px}
+.outfit{border:3px solid var(--line);border-radius:12px;overflow:hidden;padding:0;background:#120b24}
+.outfit img{width:100%;aspect-ratio:1/1.15;object-fit:cover;object-position:top;display:block}
+.outfit span{display:block;font-size:10px;font-weight:900;padding:4px 2px;line-height:1.1;min-height:26px}
+.outfit.sel{border-color:var(--gold);box-shadow:0 0 0 1px #ff9d1c}
+.fightbtn{width:100%;margin-top:12px;border:0;border-radius:16px;padding:16px;font-family:Bungee,cursive;font-size:22px;color:#3a1c00;background:linear-gradient(180deg,#ffe066,#ff9d1c);box-shadow:0 6px 0 #b35c00,0 12px 24px #0009;min-height:60px}
+.fightbtn:active{transform:translateY(4px);box-shadow:0 2px 0 #b35c00}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.hint{color:var(--mut);font-size:12.5px;font-weight:700;margin-top:10px;line-height:1.5}
+[hidden]{display:none!important}
+/* fight */
+#fightScreen{position:fixed;inset:0;z-index:20;background:#241433}
+.stage{position:absolute;inset:0;overflow:hidden;background:#87bfe8}
+canvas#game{width:100%;height:100%;display:block;touch-action:none}
+.cornerBtns{position:absolute;top:78px;right:10px;display:flex;gap:8px;z-index:9}
+.cornerBtns button{width:42px;height:42px;border-radius:50%;border:2px solid #ffffff99;background:rgba(24,14,48,.55);color:#fff;font-size:17px;font-weight:900;backdrop-filter:blur(3px)}
+#ladderPill{position:absolute;top:70px;left:50%;transform:translateX(-50%);z-index:5;max-width:min(62vw,520px);overflow:hidden;text-overflow:ellipsis;background:rgba(24,14,48,.55);border:1.5px solid #ffffff77;color:#fff;border-radius:999px;padding:3px 12px;font-weight:900;font-size:12px;white-space:nowrap;backdrop-filter:blur(3px)}
+#matchPill{display:none}
+@media(orientation:portrait) and (max-width:820px){
+}
+.overlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:linear-gradient(180deg,rgba(20,11,42,.60),rgba(20,11,42,.30) 55%,rgba(20,11,42,.08));text-align:center;padding:16px}
+.overlay h2{font-family:Bungee,cursive;font-size:clamp(26px,6vw,52px);margin:0;color:var(--gold);text-shadow:0 4px 0 #7a2d6b}
+.overlay p{margin:0;font-weight:800;color:var(--ink);text-shadow:0 2px 6px #000c}
+.vs{display:flex;gap:14px;align-items:center}
+.vs img{width:min(26vw,150px);aspect-ratio:4/5;object-fit:cover;object-position:top;border-radius:14px;border:3px solid var(--gold)}
+.vs .x{font-family:Bungee,cursive;font-size:30px;color:var(--pink)}
+.btn{border:2px solid var(--line);background:var(--panel2);border-radius:13px;padding:12px 18px;font-weight:900;font-size:15px;min-height:48px}
+.btn.primary{background:linear-gradient(180deg,#ffe066,#ff9d1c);color:#3a1c00;border-color:#ff9d1c}
+.controls{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-between;align-items:flex-end;gap:8px;padding:8px 10px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),10px);user-select:none;pointer-events:none}
+.cluster{display:grid;grid-template-columns:repeat(2,auto);gap:8px;pointer-events:auto}
+.tbtn{width:58px;height:58px;border-radius:50%;border:2px solid #ffffff99;background:rgba(38,24,84,.55);color:#fff;font-weight:900;font-size:11px;line-height:1.05;touch-action:none;backdrop-filter:blur(3px);text-shadow:0 1px 3px #000}
+.tbtn:active,.tbtn.down{background:var(--gold);color:#3a1c00}
+.tbtn.big{width:64px;height:64px;font-size:12px}
+@media(max-height:500px){.tbtn{width:48px;height:48px;font-size:10px}.tbtn.big{width:54px;height:54px}.cornerBtns{top:70px}}
+.fightbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pill{background:#120b24;border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:900;font-size:13px}
+@media(max-width:820px){
+ .layout{grid-template-columns:1fr}
+ .detail{position:static;order:-1}
+ .detail .hero{aspect-ratio:16/11;object-fit:contain;background:radial-gradient(circle at 50% 35%,#4b2a7a,#1d1438)}
+ .roster{grid-template-columns:repeat(4,1fr);gap:7px}
+ .card .nm{font-size:12.5px;padding:5px 6px 1px}.card .rl{display:none}
+ .tbtn{width:56px;height:56px}.tbtn.big{width:64px;height:64px}
+ .overlay{gap:6px;padding:8px}
+ .vs{gap:10px}.vs img{width:66px;border-width:2px}.vs .x{font-size:20px}
+ .overlay p{font-size:12px;line-height:1.25}
+ .overlay .btn{padding:9px 18px!important;font-size:15px!important;min-height:42px}
+}
+.rotateTip{display:none}
+@media(orientation:portrait) and (max-width:820px){.rotateTip{display:block;color:var(--gold)}}
+
+/* ===== sample screens: startup / menu / options / how to play ===== */
+.screen{position:relative;border:3px solid #b8860b;border-radius:22px;overflow:hidden;box-shadow:0 18px 44px #000a;min-height:min(88dvh,820px)}
+.scene{background:
+ radial-gradient(600px 300px at 85% 0%,#ffb7d5cc,transparent 60%),
+ radial-gradient(520px 280px at 8% 6%,#ff9ec7b8,transparent 60%),
+ radial-gradient(300px 200px at 50% 42%,#ffe9b8,transparent 65%),
+ linear-gradient(180deg,#7ec8f7 0%,#cdeffd 30%,#ffd9a8 58%,#c98a4b 82%,#8a5a2e 100%)}
+.scene:before{content:"🌸 🌸   🌸      🌸  🌸     🌸";position:absolute;top:6px;left:0;right:0;font-size:30px;letter-spacing:34px;opacity:.85;pointer-events:none;white-space:nowrap;overflow:hidden}
+.petals{pointer-events:none}
+.petals i{position:absolute;top:-20px;width:13px;height:9px;background:#ffb7d5;border-radius:80% 0 80% 0;opacity:.9;animation:fall linear 2 forwards;pointer-events:none}
+.menuCast,.heroRow{pointer-events:none}
+.menuBtns{position:relative;z-index:2}
+/* LANDSCAPE badge, top-right of startup/menu (like the sample) */
+.landscapeBtn{position:absolute;top:10px;right:10px;z-index:5;width:96px;height:96px;border-radius:50%;
+ border:3px solid #54c8ff;color:#fff;cursor:pointer;
+ background:radial-gradient(circle at 50% 38%,rgba(20,60,110,.92),rgba(10,24,54,.95) 72%);
+ box-shadow:0 0 0 3px rgba(255,210,80,.85),0 0 22px rgba(84,200,255,.9),0 8px 20px #0009;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:8px 4px}
+.landscapeBtn:active{transform:scale(.96)}
+.landscapeBtn svg{width:46px;height:34px;flex:none}
+.landscapeBtn .lsLbl{background:#0b2a52;border:2px solid #54c8ff;border-radius:8px;
+ font-family:Bungee,cursive;font-size:11.5px;letter-spacing:.04em;padding:2px 7px;line-height:1.15}
+#landscapeTip{position:fixed;left:50%;top:max(14px,env(safe-area-inset-top,0px));transform:translateX(-50%);
+ z-index:60;max-width:min(92vw,440px);background:rgba(16,30,64,.96);color:#fff;border:2.5px solid #54c8ff;
+ border-radius:16px;padding:13px 18px;font-weight:900;font-size:16px;line-height:1.35;text-align:center;
+ box-shadow:0 0 24px rgba(84,200,255,.65),0 12px 30px #000a;cursor:pointer}
+@media(max-width:820px){
+ .scene .banner{width:calc(100% - 132px);margin-left:12px;margin-right:auto;padding-left:24px;padding-right:24px}
+ .scene .banner h1{font-size:clamp(23px,7vw,34px);line-height:1.08}
+ .scene .banner p{white-space:normal;font-size:11px;line-height:1.3}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .landscapeBtn{width:66px;height:66px;top:6px;right:6px;gap:1px}
+ .landscapeBtn svg{width:32px;height:24px}
+ .landscapeBtn .lsLbl{font-size:8.5px;padding:1px 5px}
+ .scene .banner{width:calc(100% - 96px);margin-left:10px;margin-right:auto}
+}
+@keyframes fall{85%{opacity:.9}to{transform:translateY(900px) rotate(560deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.petals i{animation:none}.tapStart{animation:none}}
+.banner{position:relative;margin:34px auto 6px;max-width:760px;width:calc(100% - 28px);text-align:center;
+ background:linear-gradient(180deg,#fff6d8,#ffe3a1);border:5px solid #d99a16;outline:3px solid #2b2a6b;outline-offset:-13px;
+ border-radius:26px;padding:20px 18px 16px;box-shadow:0 10px 30px #0007,inset 0 0 34px #ffb02066}
+.banner:before,.banner:after{content:"🐉";position:absolute;top:50%;transform:translateY(-50%);font-size:clamp(26px,5vw,44px)}
+.banner:before{left:8px}.banner:after{right:8px;transform:translateY(-50%) scaleX(-1)}
+.banner h1{font-size:clamp(34px,7.5vw,68px);color:#f26d1d;text-shadow:0 3px 0 #fff,0 6px 0 #7a2d6b,0 10px 18px #0006;line-height:1.02}
+.banner p{margin:6px 0 0;font-weight:900;color:#5b3a5e;letter-spacing:.04em;font-size:clamp(12px,3.4vw,17px);white-space:nowrap}
+.heroRow{display:flex;justify-content:center;align-items:flex-end;gap:12px;padding:14px 14px 4px;position:relative}
+.heroRow img{border:4px solid #d99a16;border-radius:18px;object-fit:cover;object-position:top;box-shadow:0 14px 30px #0008;background:#fff}
+.heroMain{width:min(46vw,300px);aspect-ratio:4/5}
+.heroSide{width:min(24vw,160px);aspect-ratio:4/5}
+.aura{position:relative}
+.aura:before{content:"";position:absolute;inset:-26px;background:radial-gradient(circle,#ffd75e99,transparent 68%);border-radius:50%;z-index:-1}
+.tapStart{display:block;margin:20px auto 8px;border:4px solid #ffe9a8;border-radius:18px;padding:17px 54px;
+ font-family:Bungee,cursive;font-size:clamp(21px,4.6vw,32px);color:#fff;text-shadow:0 2px 0 #b35c00;
+ background:linear-gradient(180deg,#ffb020,#f26d1d);box-shadow:0 7px 0 #b35c00,0 0 34px #ffb020aa;min-height:64px;animation:pulse 1.5s ease-in-out 4}
+@keyframes pulse{50%{transform:scale(1.045)}}
+.ver{text-align:center;color:#fff7e8;font-weight:900;font-size:12.5px;padding:8px 0 16px;text-shadow:0 1px 4px #0009;position:relative}
+/* main menu */
+.menuGrid{display:grid;grid-template-columns:minmax(280px,430px) 1fr;gap:8px;align-items:center;padding:10px 18px 22px;position:relative}
+.menuBtns{display:flex;flex-direction:column;gap:11px}
+.mbtn{display:flex;align-items:center;gap:14px;border:3px solid #fff8;border-radius:18px 44px 44px 18px;
+ padding:9px 20px 9px 9px;font-family:Bungee,cursive;font-size:clamp(19px,3.4vw,27px);color:#fff;text-align:left;
+ text-shadow:0 2px 0 #0006;box-shadow:0 5px 0 #0007,0 10px 20px #0006;min-height:64px;transition:transform .1s}
+.mbtn:hover{transform:translateX(5px)} .mbtn:active{transform:translateY(3px)}
+.mbtn .ic{flex:none;width:52px;height:52px;border-radius:50%;background:#0003;border:3px solid #fff9;display:grid;place-items:center;font-size:26px}
+.mbtn .arr{margin-left:auto;font-size:22px;opacity:.9}
+.mbtn small{display:block;font-family:Nunito,sans-serif;font-size:12px;font-weight:900;opacity:.92}
+.mb-fight{background:linear-gradient(180deg,#ff7a2f,#e83a12)} .mb-ladder{background:linear-gradient(180deg,#a64dff,#6d28c9)}
+.mb-versus{background:linear-gradient(180deg,#29b6ff,#1463c9)} .mb-training{background:linear-gradient(180deg,#57d95e,#1d9e46)}
+.mb-outfits{background:linear-gradient(180deg,#ff6fb3,#d81f7a)} .mb-settings{background:linear-gradient(180deg,#4a5a7a,#27355e)}
+.mb-how{background:linear-gradient(180deg,#19d3c5,#0e7a8a)}
+.menuCast{display:flex;justify-content:center;align-items:flex-end;gap:10px}
+.menuCast img{border:4px solid #d99a16;border-radius:16px;object-fit:cover;object-position:top;box-shadow:0 14px 30px #0008;background:#fff}
+.menuCast .big{width:min(30vw,250px);aspect-ratio:4/5;z-index:2}
+.menuCast .sml{width:min(19vw,155px);aspect-ratio:4/5}
+/* options + how to play panels */
+.panelScreen{background:linear-gradient(180deg,#3a2a5e,#1d1438);padding:18px}
+.panelHead{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:980px;margin:0 auto 14px}
+.panelHead h1{font-size:clamp(28px,6vw,46px);color:#fff}
+.panelHead h1 .y{color:var(--gold)}
+.xbtn{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid #fff8;background:linear-gradient(180deg,#ff6b5e,#c81e2e);font-size:24px;font-weight:900;color:#fff;box-shadow:0 4px 0 #7a1020}
+.optWrap{display:grid;grid-template-columns:190px 1fr;gap:16px;max-width:980px;margin:0 auto;align-items:start}
+.mascot{text-align:center}
+.mascot img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border:4px solid var(--gold);border-radius:16px;background:#fff}
+.mascot .bubble{background:#fff;color:#33224d;font-weight:900;border-radius:14px;padding:9px;margin:0 0 10px;position:relative}
+.optGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.optCard{background:#241843;border:2px solid var(--line);border-radius:16px;padding:14px}
+.optCard.wide{grid-column:1/-1}
+.optLbl{display:flex;align-items:center;gap:9px;font-weight:900;letter-spacing:.05em;font-size:14px;text-transform:uppercase}
+.optLbl .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:none}
+.sliderRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.sliderRow output{background:#120b24;border:2px solid var(--line);border-radius:9px;padding:3px 0;width:48px;text-align:center;font-weight:900}
+input[type=range]{flex:1;accent-color:#ff4d8d;height:34px;min-width:0}
+.toggle{margin-left:auto;border:0;border-radius:999px;padding:8px 16px;font-weight:900;min-height:42px;background:#3a2a5e;color:var(--mut)}
+.toggle.on{background:linear-gradient(180deg,#57e85e,#1d9e46);color:#fff}
+.stylePick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stylePick button{border:3px solid var(--line);border-radius:14px;background:#120b24;padding:0;overflow:hidden;font-family:Bungee,cursive;font-size:16px}
+.stylePick img{width:100%;height:104px;object-fit:cover;object-position:top;display:block}
+.stylePick span{display:block;padding:7px;background:#ff4d8d;color:#fff}
+.stylePick button:last-child span{background:#2456c8}
+.stylePick button.sel{border-color:var(--gold);box-shadow:0 0 0 2px #ff9d1c}
+.ctlBtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ctlBtns span{border-radius:12px;padding:11px 16px;font-weight:900;color:#fff}
+.optFoot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;max-width:980px;margin:16px auto 0}
+.doneBtn{border:0;border-radius:16px;padding:15px 44px;font-family:Bungee,cursive;font-size:21px;color:#fff;background:linear-gradient(180deg,#ff6fb3,#e83a12);box-shadow:0 6px 0 #8c1d2f;min-height:58px}
+/* how to play */
+.trainRow{display:flex;justify-content:center;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:980px;margin:0 auto 14px;text-align:center}
+.trainRow figure{margin:0}
+.trainRow img{width:150px;aspect-ratio:4/5;object-fit:cover;object-position:top;border:4px solid var(--gold);border-radius:16px;background:#fff}
+.trainRow figcaption,.catName{font-weight:900;margin-top:5px}
+.speech{background:#fff;color:#33224d;font-weight:900;border-radius:16px;padding:11px 18px;font-size:18px;align-self:center}
+.howGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:980px;margin:0 auto}
+.howCard{background:linear-gradient(180deg,#2e1f57,#1d1438);border:2px solid var(--line);border-radius:16px;padding:13px;text-align:center;position:relative}
+.howCard .num{position:absolute;top:9px;left:9px;background:#f26d1d;color:#fff;font-weight:900;border-radius:8px;padding:2px 9px}
+.howCard h3{font-family:Bungee,cursive;margin:2px 0 8px;font-size:17px}
+.howCard .big-ic{font-size:44px;line-height:1.15}
+.howCard .tap{display:inline-block;border-radius:999px;padding:5px 15px;font-weight:900;color:#fff;margin:8px 0 6px}
+.howCard p{margin:0;color:var(--mut);font-weight:800;font-size:13px;line-height:1.4}
+.howCard p b{color:var(--ink)}
+.tipCard{background:linear-gradient(180deg,#1463c9,#0e4a8a);border-color:#54c8ff}
+.remember{max-width:980px;margin:14px auto 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap;background:#120b24;border:2px solid var(--line);border-radius:16px;padding:13px 16px;font-weight:800}
+.remember p{margin:0;flex:1;min-width:220px}
+/* select additions */
+.backBtn{border:2px solid var(--line);background:#120b24;border-radius:999px;padding:10px 18px;font-weight:900;min-height:44px}
+.oppRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.oppBtn{border:3px solid var(--line);border-radius:12px;background:var(--panel);padding:0;overflow:hidden;width:76px}
+.oppBtn img{width:100%;height:64px;object-fit:cover;object-position:top;display:block}
+.oppBtn span{display:block;font-size:11px;font-weight:900;padding:4px 2px}
+.oppBtn.sel{border-color:var(--pink);box-shadow:0 0 0 2px #ff4d8d}
+/* gameplay buttons like sample */
+.tbtn[data-k=punch]{background:radial-gradient(circle at 35% 30%,rgba(255,140,120,.85),rgba(200,30,46,.72));color:#fff;border-color:#ffb3ab}
+.tbtn[data-k=kick]{background:radial-gradient(circle at 35% 30%,rgba(110,205,255,.85),rgba(20,99,201,.72));color:#fff;border-color:#9fd8ff}
+.tbtn[data-k=blast]{background:radial-gradient(circle at 35% 30%,rgba(205,150,255,.85),rgba(109,40,201,.72));color:#fff;border-color:#d3a6ff}
+.tbtn[data-k=power]{background:radial-gradient(circle at 35% 30%,rgba(255,230,140,.9),rgba(242,109,29,.78));color:#3a1c00;border-color:#ffe9a8;text-shadow:none}
+@media(max-width:820px){
+ .menuGrid{grid-template-columns:1fr;padding:8px 14px 18px}
+ .menuCast{order:-1}.menuCast .big{width:138px}.menuCast .sml{width:82px}
+ .banner{padding:16px 30px 13px}.banner h1{font-size:clamp(26px,8vw,40px)}
+ .banner:before,.banner:after{font-size:20px}
+ .heroSide{display:none}.heroMain{width:min(62vw,260px)}
+ .optWrap{grid-template-columns:1fr}.mascot{display:flex;gap:12px;align-items:center;text-align:left}
+ .mascot img{width:104px}.mascot .bubble{margin:0}
+ .optGrid{grid-template-columns:1fr}
+ .howGrid{grid-template-columns:repeat(2,1fr)}
+ .banner{margin-top:26px}
+}
+
+@media(max-width:430px){.roster{grid-template-columns:repeat(4,1fr)}.seg button{padding:8px 13px}}
+/* compact How to Play: fits one phone screen, no scrolling */
+#howScreen{min-height:0;height:calc(100dvh - 20px);padding:12px 14px;display:flex;flex-direction:column}
+#howScreen .panelHead{margin-bottom:8px;width:100%}
+#howScreen .panelHead h1{font-size:clamp(22px,5.5vw,34px)}
+#howScreen .xbtn{width:42px;height:42px;font-size:19px}
+#howScreen .howGrid{grid-template-columns:repeat(2,1fr);gap:8px;width:100%;flex:1;min-height:0}
+#howScreen .howCard{padding:8px 8px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#howScreen .howCard h3{font-size:14px;margin:0 0 2px}
+#howScreen .howCard .big-ic{font-size:25px;line-height:1.1}
+#howScreen .howCard .tap{margin:4px 0 3px;padding:2px 11px;font-size:11.5px}
+#howScreen .howCard p{font-size:11.5px;line-height:1.3}
+#howScreen .howCard .num{top:6px;left:6px;padding:0 7px;font-size:12px}
+#howScreen .remember{margin-top:8px;padding:8px 12px;font-size:13px;width:100%}
+#howScreen .doneBtn{padding:10px 26px;font-size:17px;min-height:46px}
+@media(min-width:700px){#howScreen .howGrid{grid-template-columns:repeat(4,1fr)}}
+
+/* ===== landscape: arena fills the screen, menus fit without scrolling ===== */
+#rotatePrompt{display:none}
+@media(orientation:portrait) and (max-width:820px){
+ #rotatePrompt{position:absolute;top:116px;left:50%;transform:translateX(-50%);z-index:7;
+  display:flex;align-items:center;gap:8px;background:rgba(24,14,48,.78);border:1.5px solid #ffffff88;
+  border-radius:999px;padding:6px 8px 6px 14px;font-weight:900;font-size:12.5px;white-space:nowrap;backdrop-filter:blur(3px)}
+ #rotatePrompt button{border:0;border-radius:999px;padding:7px 12px;font-weight:900;font-size:12.5px;
+  background:linear-gradient(180deg,#ffe066,#ff9d1c);color:#3a1c00;min-height:34px}
+ #rotatePrompt #rotateClose{background:transparent;color:#fff;padding:7px 6px}
+}
+@media(orientation:landscape) and (max-height:540px){
+ body{padding:6px 8px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+ .wrap{max-width:none}
+ .screen{min-height:calc(100dvh - 12px)}
+ .banner{margin:10px auto 4px 10px;width:calc(100% - 96px);padding:8px 46px 7px}
+ .banner h1{font-size:clamp(26px,6.5dvh,40px)}
+ .banner h1 br{display:none}
+ .banner p{font-size:12px;margin-top:2px}
+ .heroRow{padding:6px 14px 2px;gap:14px}
+ .heroMain{width:min(30dvh,210px)}
+ .heroSide{display:block;width:min(20dvh,140px)}
+ .tapStart{margin:10px auto 4px;padding:11px 40px;font-size:21px;min-height:50px}
+ .ver{padding:3px 0 7px;font-size:11.5px}
+ /* menu: compact list left, cast right, one screen */
+ .menuGrid{grid-template-columns:minmax(300px,470px) 1fr;padding:6px 18px 8px;gap:14px}
+ .menuBtns{gap:5px}
+ .mbtn{min-height:39px;padding:3px 16px 3px 5px;font-size:17px;border-width:2px}
+ .mbtn .ic{width:33px;height:33px;font-size:17px;border-width:2px}
+ .mbtn small{display:none}
+ .menuCast .big{width:min(38dvh,230px)}
+ .menuCast .sml{width:min(26dvh,155px)}
+ /* select: roster left, compact detail right, one screen */
+ .top{margin:0 0 6px}
+ .top h1{font-size:21px}
+ .seg button{padding:5px 13px;min-height:34px;font-size:13px}
+ .lbl{margin-bottom:2px}
+ .layout{grid-template-columns:1fr 308px;gap:10px}
+ .roster{grid-template-columns:repeat(5,1fr);gap:6px}
+ .card{border-width:2px;border-radius:12px}
+ .card img{aspect-ratio:4/3.1}
+ .card .nm{font-size:11.5px;padding:4px 6px 5px}
+ .card .rl{display:none}
+ #selectScreen .hint{display:none}
+ .oppBtn{width:62px}.oppBtn img{height:42px}
+ .detail{display:grid;grid-template-columns:112px 1fr;column-gap:10px;row-gap:2px;padding:9px;
+  grid-template-areas:"hero name" "hero stats" "hero moves" "olbl olbl" "outfits outfits" "fight fight"}
+ .detail .hero{grid-area:hero;width:112px;aspect-ratio:4/5.1}
+ .detail h2{grid-area:name;font-size:19px;margin:2px 0 0}
+ .detail .desc{display:none}
+ #dStats{grid-area:stats}
+ .stat{margin:2px 0;font-size:11px;grid-template-columns:52px 1fr 20px}
+ .bar{height:7px}
+ .moves{grid-area:moves;font-size:11px;margin:3px 0 0}
+ .detail .lbl{grid-area:olbl;margin-top:5px!important}
+ .outfits{grid-area:outfits;gap:5px;margin-top:2px}
+ .outfit img{aspect-ratio:1/.82}
+ .outfit span{font-size:9px;min-height:19px;padding:3px 1px}
+ .fightbtn{grid-area:fight;margin-top:7px;padding:10px;font-size:18px;min-height:46px}
+ /* options + how to play */
+ .panelScreen{padding:10px 14px}
+ .panelHead{margin-bottom:7px}
+ .panelHead h1{font-size:25px}
+ .xbtn{width:40px;height:40px;font-size:18px}
+ .optWrap{grid-template-columns:1fr}
+ .mascot{display:none}
+ .optGrid{grid-template-columns:repeat(3,1fr);gap:8px}
+ .optCard{padding:9px 11px}
+ .optCard.wide{grid-column:auto}
+ .optCard:last-child{grid-column:1/-1}
+ .stylePick img{height:46px}
+ .optFoot{margin-top:8px}
+ .doneBtn{padding:9px 30px;font-size:17px;min-height:44px}
+ #howScreen{height:calc(100dvh - 12px);padding:9px 12px}
+ #howScreen .howGrid{grid-template-columns:repeat(4,1fr);gap:7px}
+ #howScreen .howCard .big-ic{font-size:20px}
+ #howScreen .remember{padding:6px 10px;margin-top:7px}
+ /* fight: HUD top, buttons in the bottom corners */
+ .cornerBtns{top:64px;right:8px}
+ .cornerBtns button{width:38px;height:38px}
+ #ladderPill{top:64px}
+ .controls{padding:6px 12px max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px),8px)}
+ .cluster{gap:7px}
+ .tbtn{width:52px;height:52px}
+ .tbtn.big{width:58px;height:58px}
+ .overlay{gap:7px;padding:10px}
+ .overlay h2{font-size:clamp(26px,9dvh,44px)}
+ .vs img{width:min(24dvh,140px)}
+}
+
+@media(orientation:landscape) and (max-height:430px){
+ .banner{margin-top:6px;padding:5px 42px 4px}
+ .banner h1{font-size:24px}
+ .heroMain{width:min(26dvh,180px)}
+ .heroSide{width:min(17dvh,120px)}
+ .tapStart{margin-top:6px;padding:8px 34px;font-size:18px;min-height:44px}
+ .mbtn{min-height:34px;font-size:15px}
+ .mbtn .ic{width:28px;height:28px;font-size:15px}
+ .menuCast .big{width:min(34dvh,200px)}
+ .menuCast .sml{width:min(23dvh,135px)}
+ .card img{aspect-ratio:4/2.55}
+ .oppBtn{width:56px}.oppBtn img{height:34px}
+ .detail .hero{width:96px}
+ .detail{grid-template-columns:96px 1fr}
+ .outfit img{aspect-ratio:1/.68}
+ .fightbtn{min-height:42px;padding:8px}
+}
+
+/* ===== in-game LANDSCAPE MODE =====
+   The app frame stays portrait when the phone rotates, so the game rotates
+   itself: the whole wrap turns 90deg with width/height swapped. Turn the
+   phone sideways and the game fills the landscape screen upright.
+   Sizing is MEASURED in JS from the actual visible container
+   (visualViewport / clientWidth / clientHeight) and set in px as
+   --lw (logical width = visible height) and --lh (logical height =
+   visible width), centered on --lcx/--lcy. Viewport units (100dvh/dvw)
+   must NOT be used here: in the app webview they can include the app
+   header / area outside the visible frame, which clipped the rotated
+   game and left a huge empty purple half. #lsSpacer keeps the document
+   at the measured portrait height while rotated so the host frame
+   cannot shrink to the rotated box. No fullscreen. */
+.landscapeBtn.small{position:relative;top:auto;right:auto;width:64px;height:64px;flex:none}
+.landscapeBtn.small svg{width:30px;height:22px}
+.landscapeBtn.small .lsLbl{font-size:7.5px;padding:1px 4px}
+.cornerBtns button.on{background:var(--gold);color:#3a1c00;border-color:#ffe9a8}
+#lsSpacer{display:none;width:1px}
+body.ls-mode{--lw:720px;--lh:400px;--lcx:50%;--lcy:50%;padding:0;overflow:hidden;height:var(--lw)}
+body.ls-mode #lsSpacer{display:block;height:var(--lw)}
+body.ls-mode .wrap{position:fixed;left:var(--lcx);top:var(--lcy);width:var(--lw);height:var(--lh);
+ max-width:none;margin:0;transform:translate(-50%,-50%) rotate(90deg);
+ overflow-y:auto;overflow-x:hidden;
+ /* safe areas swap sides with the rotation: logical top = physical right,
+    logical right = physical bottom (tab bar), etc. The tab-bar inset is
+    capped so it cannot squeeze the layout off the logical right edge. */
+ padding:max(6px,env(safe-area-inset-right,0px))
+         min(40px,max(8px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))
+         max(6px,env(safe-area-inset-left,0px))
+         max(8px,env(safe-area-inset-top,0px));
+ background:radial-gradient(1100px 600px at 50% -10%,#4b2a7a 0%,var(--bg) 55%)}
+@media(prefers-reduced-motion:reduce){body.ls-mode .wrap{transition:none}}
+body.ls-mode #rotatePrompt{display:none!important}
+body.ls-mode .rotateTip{display:none!important}
+body.ls-mode #landscapeTip{max-width:min(calc(var(--lw)*.92),440px)}
+body.ls-mode .screen{min-height:calc(var(--lh) - 12px);max-height:calc(var(--lh) - 12px);overflow:hidden}
+body.ls-mode #startupScreen,body.ls-mode #menuScreen{display:flex;flex-direction:column;justify-content:center}
+body.ls-mode #optionsScreen{overflow-y:auto}
+body.ls-mode .landscapeBtn{width:66px;height:66px;top:6px;right:6px;gap:1px}
+body.ls-mode .landscapeBtn svg{width:32px;height:24px}
+body.ls-mode .landscapeBtn .lsLbl{font-size:8.5px;padding:1px 5px}
+body.ls-mode .landscapeBtn.small{width:52px;height:52px;top:auto;right:auto}
+body.ls-mode .landscapeBtn.small svg{width:24px;height:18px}
+body.ls-mode .landscapeBtn.small .lsLbl{font-size:6.5px;padding:1px 3px}
+body.ls-mode .banner{margin:4px auto 2px 10px;width:calc(100% - 96px);padding:4px 46px 3px}
+body.ls-mode .banner h1{font-size:clamp(22px,calc(var(--lh)*.058),34px);line-height:1.02}
+body.ls-mode .banner h1 br{display:none}
+body.ls-mode .banner p{font-size:11px;margin-top:1px;white-space:nowrap}
+body.ls-mode .banner:before,body.ls-mode .banner:after{font-size:clamp(24px,calc(var(--lw)*.045),40px)}
+body.ls-mode .heroRow{padding:6px 14px 2px;gap:14px}
+body.ls-mode .heroMain{width:min(calc(var(--lh)*.34),220px)}
+body.ls-mode .heroSide{display:block;width:min(calc(var(--lh)*.22),150px)}
+body.ls-mode .tapStart{margin:8px auto 4px;padding:10px 40px;font-size:20px;min-height:48px}
+body.ls-mode .ver{display:none}
+body.ls-mode .menuGrid{grid-template-columns:minmax(0,470px) minmax(0,1fr);padding:4px 18px;gap:14px;width:100%}
+body.ls-mode .menuCast{min-width:0}
+body.ls-mode .menuCast img{max-width:100%}
+body.ls-mode .menuBtns{gap:4px}
+body.ls-mode .mbtn{min-height:33px;padding:2px 16px 2px 4px;font-size:15px;border-width:2px}
+body.ls-mode .mbtn .ic{width:27px;height:27px;font-size:15px;border-width:2px}
+body.ls-mode .mbtn small{display:none}
+body.ls-mode .menuCast{order:0}
+body.ls-mode .menuCast .big{width:min(calc(var(--lh)*.42),240px)}
+body.ls-mode .menuCast .sml{width:min(calc(var(--lh)*.27),165px)}
+/* select: the whole screen fits the logical height (--lh = phone width);
+   every column can shrink (minmax(0,...)) so nothing is cut off the
+   logical right/bottom edges the way the Versus screen was */
+body.ls-mode #selectScreen{display:flex;flex-direction:column;height:calc(var(--lh) - 12px);overflow:hidden}
+body.ls-mode .top{margin:0 0 5px;flex-wrap:nowrap;gap:8px}
+body.ls-mode .top .row{flex-wrap:nowrap;gap:8px;min-width:0}
+body.ls-mode .top h1{font-size:clamp(14px,calc(var(--lw)*.027),21px);white-space:nowrap}
+body.ls-mode .backBtn{padding:7px 12px;min-height:36px;font-size:13px;white-space:nowrap}
+body.ls-mode .seg button{padding:5px 10px;min-height:32px;font-size:12.5px;white-space:nowrap}
+body.ls-mode .lbl{margin-bottom:2px;font-size:10px}
+body.ls-mode .layout{grid-template-columns:minmax(0,1fr) min(300px,42%);gap:10px;flex:1;min-height:0}
+body.ls-mode .layout>div:first-child{display:flex;flex-direction:column;min-height:0;min-width:0}
+body.ls-mode .roster{grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+body.ls-mode .card{border-width:2px;border-radius:12px;min-width:0}
+body.ls-mode .card img{aspect-ratio:auto;height:min(calc(var(--lh)*.14),62px)}
+body.ls-mode .card .nm{font-size:11px;padding:3px 5px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ls-mode .card .rl{display:none}
+body.ls-mode #selectScreen .hint{display:none}
+body.ls-mode #oppWrap .lbl{margin-top:7px!important}
+body.ls-mode .oppRow{flex-wrap:nowrap;gap:5px}
+body.ls-mode .oppBtn{flex:1 1 0;min-width:0;width:auto}
+body.ls-mode .oppBtn img{height:min(calc(var(--lh)*.072),34px)}
+body.ls-mode .oppBtn span{font-size:9.5px;padding:2px 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.ls-mode .layout>div:first-child>.row{flex-wrap:nowrap;gap:8px;margin-top:auto!important;padding-top:6px}
+body.ls-mode .layout>div:first-child>.row>div{min-width:0}
+body.ls-mode .seg.small button{padding:3px 7px;min-height:24px;font-size:11px}
+body.ls-mode .detail{order:0;display:grid;grid-template-columns:78px minmax(0,1fr);column-gap:9px;row-gap:2px;padding:8px;min-height:0;overflow:hidden;
+ grid-template-areas:"hero name" "hero stats" "hero moves" "olbl olbl" "outfits outfits" "fight fight"}
+body.ls-mode .detail .hero{grid-area:hero;width:78px;aspect-ratio:4/5.1;object-fit:cover}
+body.ls-mode .detail h2{grid-area:name;font-size:19px;margin:2px 0 0}
+body.ls-mode .detail .desc{display:none}
+body.ls-mode #dStats{grid-area:stats}
+body.ls-mode .stat{margin:2px 0;font-size:11px;grid-template-columns:52px 1fr 20px}
+body.ls-mode .bar{height:7px}
+body.ls-mode .moves{grid-area:moves;font-size:10.5px;margin:2px 0 0;line-height:1.3}
+body.ls-mode .detail .lbl{grid-area:olbl;margin-top:5px!important}
+body.ls-mode .outfits{grid-area:outfits;gap:5px;margin-top:2px}
+body.ls-mode .outfit img{aspect-ratio:1/.58}
+body.ls-mode .outfit span{font-size:9px;min-height:16px;padding:2px 1px}
+body.ls-mode .fightbtn{grid-area:fight;margin-top:5px;padding:7px;font-size:16px;min-height:38px}
+/* options + how to play */
+body.ls-mode .panelScreen{padding:8px 14px}
+body.ls-mode .panelHead{margin-bottom:6px}
+body.ls-mode .panelHead h1{font-size:22px}
+body.ls-mode .xbtn{width:36px;height:36px;font-size:16px}
+body.ls-mode .landscapeBtn.small{width:44px;height:44px}
+body.ls-mode .landscapeBtn.small svg{width:20px;height:15px}
+body.ls-mode .optWrap{grid-template-columns:1fr}
+body.ls-mode .mascot{display:none}
+body.ls-mode .optGrid{grid-template-columns:repeat(4,1fr);gap:7px}
+body.ls-mode .optCard{padding:7px 9px}
+body.ls-mode .optCard.wide{grid-column:auto}
+body.ls-mode .optCard:last-child{grid-column:span 2}
+body.ls-mode .optLbl{font-size:11.5px;margin-top:4px!important}
+body.ls-mode .optLbl:first-child{margin-top:0!important}
+body.ls-mode .optLbl .ic{width:26px;height:26px;font-size:13px;border-radius:8px}
+body.ls-mode .toggle{padding:6px 12px;min-height:34px;font-size:13px}
+body.ls-mode .sliderRow{margin-top:4px;gap:7px}
+body.ls-mode .sliderRow output{width:40px;padding:1px 0;font-size:13px}
+body.ls-mode input[type=range]{height:20px}
+body.ls-mode .optCard .seg{margin-top:6px!important}
+body.ls-mode .optCard .seg button{padding:4px 8px;min-height:30px;font-size:12px}
+body.ls-mode .stylePick{margin-top:6px;gap:6px}
+body.ls-mode .stylePick img{height:34px}
+body.ls-mode .stylePick span{padding:4px;font-size:13px}
+body.ls-mode .ctlBtns{margin-top:6px;gap:6px}
+body.ls-mode .ctlBtns span{padding:5px 9px;font-size:12px}
+body.ls-mode .hint{font-size:11px;margin-top:5px}
+body.ls-mode .optFoot{margin-top:6px}
+body.ls-mode .optFoot .btn{padding:7px 12px;min-height:38px;font-size:13px}
+body.ls-mode .doneBtn{padding:7px 24px;font-size:15px;min-height:38px}
+body.ls-mode #howScreen{height:calc(var(--lh) - 12px);padding:9px 12px}
+body.ls-mode #howScreen .howGrid{grid-template-columns:repeat(4,1fr);gap:7px}
+body.ls-mode #howScreen .howCard .big-ic{font-size:20px}
+body.ls-mode #howScreen .remember{padding:6px 10px;margin-top:7px}
+/* fight: arena fills the rotated frame, clear of the physical tab bar
+   (logical right) and notch edges */
+body.ls-mode #fightScreen{top:env(safe-area-inset-right,0px);
+ right:min(40px,max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ bottom:env(safe-area-inset-left,0px);left:env(safe-area-inset-top,0px)}
+body.ls-mode .cornerBtns{top:64px;right:8px}
+body.ls-mode .cornerBtns button{width:38px;height:38px}
+body.ls-mode #ladderPill{top:64px}
+body.ls-mode .controls{padding:6px 12px 8px}
+body.ls-mode .cluster{gap:7px}
+body.ls-mode .tbtn{width:52px;height:52px;font-size:10px}
+body.ls-mode .tbtn.big{width:58px;height:58px;font-size:11px}
+body.ls-mode .overlay{gap:7px;padding:10px}
+body.ls-mode .overlay h2{font-size:clamp(26px,calc(var(--lh)*.09),44px)}
+body.ls-mode .vs{gap:14px}
+body.ls-mode .vs img{width:min(calc(var(--lh)*.24),140px);border-width:3px}
+body.ls-mode .vs .x{font-size:26px}
+body.ls-mode .overlay p{font-size:14px}
+body.ls-mode .overlay .btn{padding:11px 20px!important;font-size:16px!important;min-height:46px}
+</style>
+<script src="assets-1.js"></script><script src="assets-2.js"></script><script src="assets-3.js"></script><script src="assets-4.js"></script><script src="assets-5.js"></script><script>window.A=function(p){return (window.__A||{})[p]||p};</script></head>
+<body>
+<div id="lsSpacer" aria-hidden="true"></div>
+<div class="wrap">
+
+ <div id="landscapeTip" hidden role="status"></div>
+<!-- STARTUP -->
+ <section id="startupScreen" class="screen scene">
+  <div class="petals" aria-hidden="true"><i style="left:0%;animation-duration:7s;animation-delay:-0.0s"></i><i style="left:37%;animation-duration:8s;animation-delay:-1.3s"></i><i style="left:74%;animation-duration:9s;animation-delay:-2.6s"></i><i style="left:14%;animation-duration:10s;animation-delay:-3.9000000000000004s"></i><i style="left:51%;animation-duration:11s;animation-delay:-5.2s"></i><i style="left:88%;animation-duration:12s;animation-delay:-6.5s"></i><i style="left:28%;animation-duration:7s;animation-delay:-7.800000000000001s"></i><i style="left:65%;animation-duration:8s;animation-delay:-9.1s"></i><i style="left:5%;animation-duration:9s;animation-delay:-10.4s"></i><i style="left:42%;animation-duration:10s;animation-delay:-11.700000000000001s"></i><i style="left:79%;animation-duration:11s;animation-delay:-13.0s"></i><i style="left:19%;animation-duration:12s;animation-delay:-14.3s"></i><i style="left:56%;animation-duration:7s;animation-delay:-15.600000000000001s"></i><i style="left:93%;animation-duration:8s;animation-delay:-16.900000000000002s"></i></div>
+  <button class="landscapeBtn" type="button" aria-pressed="false" aria-label="Landscape mode — turn phone sideways">
+    <svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="20" y="5" width="16" height="30" rx="3.5"/>
+      <line x1="25.5" y1="30.5" x2="30.5" y2="30.5"/>
+      <path d="M14 29 Q6.5 20 12.5 10.5"/><path d="M6.5 12.5 L12.5 10 L13.5 16.5"/>
+      <path d="M42 11 Q49.5 20 43.5 29.5"/><path d="M49.5 27.5 L43.5 30 L42.5 23.5"/>
+    </svg><span class="lsLbl">LANDSCAPE</span></button>
+  <div class="banner"><h1>MINI <br>MASTERS</h1><p>9 FIGHTERS · CHIBI OR ANIME</p></div>
+  <div class="heroRow">
+    <img class="heroSide" src="" data-a="assets/poppy-chibi-0.jpg" alt="Poppy">
+    <div class="aura"><img class="heroMain" src="" data-a="assets/minime-chibi-0.jpg" alt="Mini Me in his orange gi and Westchester cap, salt-and-pepper beard"></div>
+    <img class="heroSide" src="" data-a="assets/scarlet-chibi-0.jpg" alt="Scarlet">
+  </div>
+  <button class="tapStart" id="tapStartBtn">TAP TO START</button>
+  <div class="ver">9 fighters · Chibi or Anime · 4 outfits each · 5 arenas &nbsp;·&nbsp; Ver. 1.1.0</div>
+ </section>
+
+ <!-- MAIN MENU -->
+ <section id="menuScreen" class="screen scene" hidden>
+  <div class="petals" aria-hidden="true"><i style="left:0%;animation-duration:7s;animation-delay:-0.0s"></i><i style="left:37%;animation-duration:8s;animation-delay:-1.3s"></i><i style="left:74%;animation-duration:9s;animation-delay:-2.6s"></i><i style="left:14%;animation-duration:10s;animation-delay:-3.9000000000000004s"></i><i style="left:51%;animation-duration:11s;animation-delay:-5.2s"></i><i style="left:88%;animation-duration:12s;animation-delay:-6.5s"></i><i style="left:28%;animation-duration:7s;animation-delay:-7.800000000000001s"></i><i style="left:65%;animation-duration:8s;animation-delay:-9.1s"></i><i style="left:5%;animation-duration:9s;animation-delay:-10.4s"></i><i style="left:42%;animation-duration:10s;animation-delay:-11.700000000000001s"></i><i style="left:79%;animation-duration:11s;animation-delay:-13.0s"></i><i style="left:19%;animation-duration:12s;animation-delay:-14.3s"></i><i style="left:56%;animation-duration:7s;animation-delay:-15.600000000000001s"></i><i style="left:93%;animation-duration:8s;animation-delay:-16.900000000000002s"></i></div>
+  <button class="landscapeBtn" type="button" aria-pressed="false" aria-label="Landscape mode — turn phone sideways">
+    <svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="20" y="5" width="16" height="30" rx="3.5"/>
+      <line x1="25.5" y1="30.5" x2="30.5" y2="30.5"/>
+      <path d="M14 29 Q6.5 20 12.5 10.5"/><path d="M6.5 12.5 L12.5 10 L13.5 16.5"/>
+      <path d="M42 11 Q49.5 20 43.5 29.5"/><path d="M49.5 27.5 L43.5 30 L42.5 23.5"/>
+    </svg><span class="lsLbl">LANDSCAPE</span></button>
+  <div class="banner"><h1>MINI MASTERS</h1><p>CHOOSE YOUR MODE</p></div>
+  <div class="menuGrid">
+    <nav class="menuBtns" aria-label="Main menu">
+      <button class="mbtn mb-fight" data-mode="fight"><span class="ic">👊</span><span>Fight<small>Quick match vs a random rival</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-ladder" data-mode="ladder"><span class="ic">🏆</span><span>Ladder<small>Beat all 8 rivals, best of 3</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-versus" data-mode="versus"><span class="ic">⚔️</span><span>Versus<small>Pick your opponent</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-training" data-mode="training"><span class="ic">🎯</span><span>Training<small>Practice on a dummy — no losing</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-outfits" data-mode="outfits"><span class="ic">👕</span><span>Outfits<small>4 outfits, Chibi &amp; Anime</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-how" id="menuHowBtn"><span class="ic">❓</span><span>How to Play<small>Moves &amp; controls</small></span><span class="arr">›</span></button>
+      <button class="mbtn mb-settings" id="menuSettingsBtn"><span class="ic">⚙️</span><span>Settings<small>Sound, difficulty, style</small></span><span class="arr">›</span></button>
+    </nav>
+    <div class="menuCast" aria-hidden="true">
+      <img class="sml" src="" data-a="assets/poppy-chibi-0.jpg" alt="">
+      <img class="big" src="" data-a="assets/minime-chibi-0.jpg" alt="">
+      <img class="sml" src="" data-a="assets/vex-chibi-0.jpg" alt="">
+    </div>
+  </div>
+  <div class="ver">9 fighters · Chibi or Anime · 4 outfits each · 5 arenas (random each fight!)<div class="rotateTip">📱 Tip: tap LANDSCAPE (top right), then turn your phone sideways!</div></div>
+ </section>
+
+ <!-- OPTIONS -->
+ <section id="optionsScreen" class="screen panelScreen" hidden>
+  <div class="panelHead"><h1>⚙️ <span class="y">OPTIONS</span> 👊</h1><div class="row" style="align-items:center"><button class="landscapeBtn small" type="button" aria-pressed="false" aria-label="Landscape mode — turn phone sideways"><svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="5" width="16" height="30" rx="3.5"/><line x1="25.5" y1="30.5" x2="30.5" y2="30.5"/><path d="M14 29 Q6.5 20 12.5 10.5"/><path d="M6.5 12.5 L12.5 10 L13.5 16.5"/><path d="M42 11 Q49.5 20 43.5 29.5"/><path d="M49.5 27.5 L43.5 30 L42.5 23.5"/></svg><span class="lsLbl">LANDSCAPE</span></button><button class="xbtn" data-close aria-label="Close options">✕</button></div></div>
+  <div class="optWrap">
+    <div class="mascot">
+      <div><p class="bubble">Ready to train!</p><div class="catName">Mini Me</div></div>
+      <img src="" data-a="assets/minime-chibi-0.jpg" alt="Mini Me — Westchester cap and salt-and-pepper beard">
+    </div>
+    <div class="optGrid">
+      <div class="optCard"><div class="optLbl"><span class="ic" style="background:#ff4d8d">🎵</span>Music</div>
+        <div class="sliderRow"><input type="range" id="musicVol" min="0" max="100" value="80" aria-label="Music volume"><output id="musicOut">80</output></div></div>
+      <div class="optCard"><div class="optLbl"><span class="ic" style="background:#1463c9">🔊</span>Sound</div>
+        <div class="sliderRow"><input type="range" id="soundVol" min="0" max="100" value="70" aria-label="Sound volume"><output id="soundOut">70</output></div>
+        <div class="optLbl" style="margin-top:10px"><span class="ic" style="background:#7b2ff2">〰️</span>SFX</div>
+        <div class="sliderRow"><input type="range" id="sfxVol" min="0" max="100" value="65" aria-label="Effects volume"><output id="sfxOut">65</output></div></div>
+      <div class="optCard"><div class="optLbl"><span class="ic" style="background:#f2a91c">📳</span>Vibration
+        <button class="toggle on" id="vibToggle" aria-pressed="true">ON</button></div></div>
+      <div class="optCard"><div class="optLbl"><span class="ic" style="background:#0e9aa7">💡</span>Show tutorial
+        <button class="toggle on" id="tutToggle" aria-pressed="true">ON</button></div></div>
+      <div class="optCard wide"><div class="optLbl"><span class="ic" style="background:#e83a12">🔥</span>Difficulty</div>
+        <div class="seg" id="optDiffSeg" style="margin-top:10px">
+          <button data-diff="0">Easy</button><button data-diff="1" class="on">★ Normal</button><button data-diff="2">Hard</button>
+        </div></div>
+      <div class="optCard wide"><div class="optLbl"><span class="ic" style="background:#a64dff">🎨</span>Style</div>
+        <div class="stylePick" id="optStylePick">
+          <button data-style="chibi" class="sel"><img src="" data-a="assets/minime-chibi-0.jpg" alt="Mini Me chibi"><span>✓ CHIBI</span></button>
+          <button data-style="anime"><img src="" data-a="assets/minime-anime-0.jpg" alt="Mini Me anime"><span>ANIME</span></button>
+        </div></div>
+      <div class="optCard wide"><div class="optLbl"><span class="ic" style="background:#1463c9">🎮</span>Controls
+        <button class="toggle" id="ctlEditBtn" aria-expanded="false">› EDIT</button></div>
+        <div class="ctlBtns"><span style="background:#3a2a5e">◀ ▶ Move</span>
+          <span style="background:#e83a12">👊 Punch</span><span style="background:#1463c9">🦶 Kick</span>
+          <span style="background:#f2a91c;color:#3a1c00">✨ Blast</span><span style="background:#7b2ff2">⚡ Power</span></div>
+        <p class="hint" id="ctlKeys" hidden>⌨️ <b>Keys:</b> A/D or ←/→ move · W/↑ jump · S/↓ block (hold) · J punch · K kick · L blast · U or Space power-up. On touch screens use the round buttons overlaid on the arena.</p></div>
+    </div>
+  </div>
+  <div class="optFoot">
+    <button class="btn" id="optResetBtn">↻ Reset to default</button>
+    <button class="doneBtn" data-close>✓ DONE</button>
+  </div>
+ </section>
+
+ <!-- HOW TO PLAY -->
+ <section id="howScreen" class="screen panelScreen" hidden>
+  <div class="panelHead"><h1>❓ HOW TO <span class="y">PLAY</span></h1><div class="row" style="align-items:center"><button class="landscapeBtn small" type="button" aria-pressed="false" aria-label="Landscape mode — turn phone sideways"><svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="5" width="16" height="30" rx="3.5"/><line x1="25.5" y1="30.5" x2="30.5" y2="30.5"/><path d="M14 29 Q6.5 20 12.5 10.5"/><path d="M6.5 12.5 L12.5 10 L13.5 16.5"/><path d="M42 11 Q49.5 20 43.5 29.5"/><path d="M49.5 27.5 L43.5 30 L42.5 23.5"/></svg><span class="lsLbl">LANDSCAPE</span></button><button class="xbtn" data-close aria-label="Close how to play">✕</button></div></div>
+  <div class="howGrid">
+    <div class="howCard"><span class="num">1</span><h3>MOVE</h3><div class="big-ic">◀ ▶</div><br><span class="tap" style="background:#4a5a7a">HOLD</span><p>Move left / right<br><b>A/D or ←/→</b></p></div>
+    <div class="howCard"><span class="num">2</span><h3>JUMP</h3><div class="big-ic">⬆️</div><br><span class="tap" style="background:#1463c9">TAP</span><p>Jump over blasts<br><b>W or ↑</b></p></div>
+    <div class="howCard"><span class="num">3</span><h3>BLOCK</h3><div class="big-ic">🛡️</div><br><span class="tap" style="background:#0e7a8a">HOLD</span><p>Hold to block<br><b>S or ↓</b></p></div>
+    <div class="howCard"><span class="num">4</span><h3>PUNCH</h3><div class="big-ic">👊</div><br><span class="tap" style="background:#e83a12">TAP</span><p>Quick punch combo<br><b>J</b></p></div>
+    <div class="howCard"><span class="num">5</span><h3>KICK</h3><div class="big-ic">🦶</div><br><span class="tap" style="background:#f26d1d">TAP</span><p>Stronger, longer range<br><b>K</b></p></div>
+    <div class="howCard"><span class="num">6</span><h3>BLAST</h3><div class="big-ic">✨</div><br><span class="tap" style="background:#7b2ff2">TAP</span><p>25 energy Ki Blast<br><b>L</b></p></div>
+    <div class="howCard"><span class="num">7</span><h3>POWER-UP</h3><div class="big-ic">⚡</div><br><span class="tap" style="background:#f2a91c;color:#3a1c00">TAP · 50⚡</span><p>Boost damage &amp; speed<br><b>U or Space</b></p></div>
+    <div class="howCard tipCard"><h3>💡 TIP!</h3><div class="big-ic">👊👊🦶</div><p style="color:#e8f4ff">Chain <b>Punch → Punch → Kick</b> for a launcher combo, juggle them in the air, then finish with a <b>Blast</b>! Tap the next move early — it buffers.</p></div>
+  </div>
+  <div class="remember"><span style="font-size:26px">💡</span>
+    <p><b>Remember:</b> block smart, blast when they're open!</p>
+    <button class="doneBtn" data-close>GOT IT!</button></div>
+ </section>
+
+ <!-- SELECT -->
+ <section id="selectScreen" hidden>
+  <div class="top">
+    <div class="row" style="align-items:center"><button class="backBtn" id="selectBackBtn">‹ Menu</button><h1 id="selectTitle">CHOOSE YOUR <span class="y">FIGHTER</span></h1></div>
+    <div class="row" style="align-items:center">
+      <div>
+        <div class="lbl">Your style</div>
+        <div class="seg" id="styleSeg">
+          <button data-style="chibi" class="on">🧸 Chibi</button>
+          <button data-style="anime">⚔️ Anime</button>
+        </div>
+      </div>
+      <button class="landscapeBtn small" type="button" aria-pressed="false" aria-label="Landscape mode — turn phone sideways"><svg viewBox="0 0 56 40" aria-hidden="true" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="20" y="5" width="16" height="30" rx="3.5"/><line x1="25.5" y1="30.5" x2="30.5" y2="30.5"/><path d="M14 29 Q6.5 20 12.5 10.5"/><path d="M6.5 12.5 L12.5 10 L13.5 16.5"/><path d="M42 11 Q49.5 20 43.5 29.5"/><path d="M49.5 27.5 L43.5 30 L42.5 23.5"/></svg><span class="lsLbl">LANDSCAPE</span></button>
+    </div>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="roster" id="roster"></div>
+      <div id="oppWrap" hidden><div class="lbl" style="margin-top:12px">Your opponent</div><div class="oppRow" id="oppRow"></div></div>
+      <p class="hint">🏆 <b>Ladder:</b> beat all 8 rivals, best of 3 rounds each.<br>
+      🏟️ Arena is <b>random every fight</b>: Sakura Dojo, Neon Rooftop, Ancient Temple, Ice Cave or Lava Volcano — Raven &amp; Lola watch ringside!<br>👊👊🦶 <b>Combo:</b> Punch → Punch → Kick launches them — juggle in the air, Blast to finish!<br>⌨️ <b>Keys:</b> A/D or Left/Right move · W/Up jump · S/Down block · J punch · K kick · L energy blast · U power-up. Touch buttons work too.</p>
+      <div class="row" style="margin-top:6px">
+        <div><div class="lbl">CPU style</div>
+          <div class="seg small" id="cpuSeg">
+            <button data-cpu="match" class="on">Match mine</button>
+            <button data-cpu="chibi">Chibi</button>
+            <button data-cpu="anime">Anime</button>
+            <button data-cpu="random">Random</button>
+          </div></div>
+        <div><div class="lbl">Difficulty</div>
+          <div class="seg small" id="diffSeg">
+            <button data-diff="0">Easy</button>
+            <button data-diff="1" class="on">Normal</button>
+            <button data-diff="2">Hard</button>
+          </div></div>
+      </div>
+    </div>
+    <aside class="detail">
+      <img class="hero" id="heroImg" alt="">
+      <h2 id="dName"></h2>
+      <p class="desc" id="dDesc"></p>
+      <div id="dStats"></div>
+      <p class="moves" id="dMoves"></p>
+      <div class="lbl" style="margin-top:10px">Outfit — <span id="outfitStyleLbl">Chibi</span> (4 to pick from)</div>
+      <div class="outfits" id="outfits"></div>
+      <button class="fightbtn" id="fightBtn">FIGHT! 🥊</button>
+    </aside>
+  </div>
+ </section>
+
+ <!-- FIGHT -->
+ <section id="fightScreen" hidden>
+  <div class="stage" id="stage">
+    <canvas id="game" width="960" height="540"></canvas>
+    <span id="ladderPill">Ladder 1 / 8</span>
+    <span id="matchPill"></span>
+    <div class="cornerBtns">
+      <button id="rotateToggleBtn" aria-label="Landscape mode — turn phone sideways">↻</button>
+      <button id="soundBtn" aria-label="Toggle sound">🔊</button>
+      <button id="quitBtn" aria-label="Back to menu">✕</button>
+    </div>
+    <div class="controls" id="touchControls">
+      <div class="cluster">
+        <button class="tbtn" data-k="left">◀<br>Move</button>
+        <button class="tbtn" data-k="right">▶<br>Move</button>
+        <button class="tbtn" data-k="jump">▲<br>Jump</button>
+        <button class="tbtn" data-k="block">🛡<br>Block</button>
+      </div>
+      <div class="cluster">
+        <button class="tbtn big" data-k="kick">🦶<br>Kick</button>
+        <button class="tbtn big" data-k="punch">👊<br>Punch</button>
+        <button class="tbtn big" data-k="power">🔥<br>Power</button>
+        <button class="tbtn big" data-k="blast">✨<br>Blast</button>
+      </div>
+    </div>
+    <div id="rotatePrompt"><span>🔄 Tap Landscape, then turn sideways</span><button id="rotateBtn">↻ Landscape</button><button id="rotateClose" aria-label="Dismiss rotate tip">✕</button></div>
+    <div class="overlay" id="overlay" hidden></div>
+  </div>
+ </section>
+</div>
+
+<script>
+"use strict";
+/* ---------- data ---------- */
+// outfits: [name, top, bottom, accent, kind] kind: gi|street|gold|shadow
+const CHARS=[
+{id:"minime",name:"Mini Me",role:"Energy brawler",desc:"Westchester cap, freckles, salt-and-pepper beard, big heart. Charges up and lets the energy fly.",hair:"#2b2118",hairStyle:"cap",skin:"#f2c49b",beard:"#9aa0ad",blast:"#ffb020",stats:[7,7,7,8],special:"Power-Up Surge",
+ outfits:[["Classic Gi","#f26d1d","#f26d1d","#222","gi"],["Street","#1d3461","#2e5a8c","#fff","street"],["Golden Armor","#f5e7c8","#e0aa14","#f5e7c8","gold"],["Shadow Ninja","#23202b","#23202b","#c81e2e","shadow"]]},
+{id:"blaze",name:"Blaze",role:"Blue flame brawler",desc:"Spiky bright blue hair, glowing blue eyes, torn dark blue gi wreathed in flame. Raw power, zero patience.",hair:"#1e9bff",hairStyle:"spiky",skin:"#f2c49b",blast:"#29b6ff",stats:[9,8,6,9],special:"Blue Flame Blast",
+ outfits:[["Classic","#1d2f7a","#1d2f7a","#f26d1d","gi"],["Street","#23202b","#23202b","#29b6ff","street"],["Blue Crystal","#1e9bff","#1463c9","#bfe9ff","gold"],["Shadow","#1d1a26","#1d1a26","#c81e2e","shadow"]]},
+{id:"mira",name:"Mira",role:"Fast kicks",desc:"Teal whirlwind. Fastest feet in the dojo — blink and she's behind you.",hair:"#6b3a1e",hairStyle:"long",skin:"#f6cfae",female:true,blast:"#19d3c5",stats:[6,10,6,7],special:"Whirlwind Kick",
+ outfits:[["Classic Teal","#0e9aa7","#f2ede0","#b8860b","gi"],["Street","#f2f2f2","#7aa7d9","#111","street"],["Golden Star","#f5e7c8","#e8a91c","#c81e2e","gold"],["Shadow Wave","#23202b","#23202b","#c81e2e","shadow"]]},
+{id:"vex",name:"Vex",role:"Shadow rival",desc:"Purple-haired rival who fights dirty and dashes through shadows.",hair:"#7b2ff2",hairStyle:"spiky2",skin:"#eec39e",blast:"#a64dff",stats:[8,8,6,8],special:"Shadow Dash Blast",
+ outfits:[["Classic Rival","#3a1c63","#1c1830","#7b2ff2","gi"],["Street","#5b21b6","#5f86b8","#111","street"],["Golden Champion","#f5e7c8","#e8a91c","#5b21b6","gold"],["Shadow Ninja","#1d1a26","#1d1a26","#c81e2e","shadow"]]},
+{id:"bao",name:"Bao",role:"Monk palm",desc:"Calm little monk. His palm strike lands like a falling temple bell.",hair:"#000",hairStyle:"bald",skin:"#eebd93",blast:"#7ed957",stats:[7,6,9,6],special:"Bell Palm",
+ outfits:[["Classic Monk","#5c7a2e","#d9c9a3","#7a4a21","gi"],["Street","#17171c","#1e1e24","#c81e2e","street"],["Golden Monk","#f7f0dc","#e8a91c","#b8860b","gold"],["Shadow Monk","#23202b","#23202b","#8c1d2f","shadow"]]},
+{id:"frost",name:"Frost",role:"Ice armor",desc:"Silver hair, blue armor, ice-cold guard. Very hard to knock down.",hair:"#d7dee8",hairStyle:"swept",skin:"#f4d2b2",blast:"#54c8ff",stats:[7,6,10,6],special:"Ice Shield Blast",
+ outfits:[["Classic Armor","#2563c9","#1d3f7a","#9fd8ff","gi"],["Street","#17171c","#3d639b","#fff","street"],["Golden Knight","#d9a51f","#f5e7c8","#2563c9","gold"],["Shadow Frost","#1a1620","#141118","#c81e2e","shadow"]]},
+{id:"poppy",name:"Poppy",role:"Combo puncher",desc:"Pink ponytail, non-stop combos. Her punches come in bunches.",hair:"#ff7eb6",hairStyle:"pony",skin:"#f8d3b8",female:true,blast:"#ff4d8d",stats:[6,9,6,7],special:"Combo Rush",
+ outfits:[["Classic Pink","#fff","#23202b","#ff4d8d","gi"],["Street","#ff7eb6","#23202b","#fff","street"],["Golden Star","#fff","#e8a91c","#ff4d8d","gold"],["Shadow Poppy","#23202b","#23202b","#c81e2e","shadow"]]},
+{id:"scarlet",name:"Scarlet",role:"Spinning kick",desc:"Red ponytail, white gi. One spinning kick can end a round.",hair:"#d81f2a",hairStyle:"pony",skin:"#f6cfae",female:true,blast:"#ff5a3c",stats:[9,7,6,6],special:"Crimson Spin Kick",
+ outfits:[["Classic Gi","#f7f3ea","#f7f3ea","#c81e2e","gi"],["Street","#f2f2f2","#23202b","#c81e2e","street"],["Golden Champion","#fff","#e8a91c","#c81e2e","gold"],["Shadow Scarlet","#23202b","#23202b","#c81e2e","shadow"]]},
+{id:"wei",name:"Master Wei",role:"Counter master",desc:"Elderly master with a long white beard. Slow, patient, devastating.",hair:"#eef0f4",hairStyle:"bun",skin:"#eec39e",beard:"#eef0f4",longBeard:true,blast:"#ffd75e",stats:[8,5,8,9],special:"Master Counter",
+ outfits:[["Classic Robe","#2456c8","#2456c8","#f2ede0","gi"],["Street","#2456c8","#23202b","#fff","street"],["Golden Master","#f5e7c8","#2456c8","#e8a91c","gold"],["Shadow Master","#23202b","#23202b","#c81e2e","shadow"]]},
+];
+const STATN=["Power","Speed","Guard","Energy"];
+let sel=0, style="chibi", cpuStyleMode="match", difficulty=1;
+let gameMode="ladder", oppSel=1, tutorialOn=true, tutorialShown=false, vibrationOn=true, pendingStart=null;
+const vols={music:.8,sound:.7,sfx:.65};
+// outfit choice remembered per character + style for this session
+const outfitSel={}; CHARS.forEach(c=>outfitSel[c.id]={chibi:0,anime:0});
+const $=id=>document.getElementById(id);
+const ASSET_V="?v=18"; /* bump whenever sprite art is replaced: phones cache by URL */
+const art=(c,st,o)=>A("assets/"+c.id+"-"+st+"-"+o+".jpg");
+
+/* ---------- select screen ---------- */
+function renderRoster(){
+  $("roster").innerHTML=CHARS.map((c,i)=>
+   `<button class="card ${i===sel?'sel':''}" data-i="${i}" aria-label="Pick ${c.name}">
+      <img src="${art(c,style,outfitSel[c.id][style])}" alt="${c.name} ${style}">
+      <div class="nm">${c.name}</div><div class="rl">${c.role}</div></button>`).join("");
+  document.querySelectorAll(".card").forEach(b=>b.onclick=()=>{sel=+b.dataset.i;renderAll();});
+}
+function renderDetail(){
+  const c=CHARS[sel], o=outfitSel[c.id][style];
+  $("heroImg").src=art(c,style,o); $("heroImg").alt=c.name+" in "+c.outfits[o][0];
+  $("dName").textContent=c.name;
+  $("dDesc").textContent=c.desc;
+  $("dStats").innerHTML=c.stats.map((s,i)=>
+    `<div class="stat"><span>${STATN[i]}</span><span class="bar"><i style="width:${s*10}%"></i></span><span>${s}</span></div>`).join("");
+  $("dMoves").innerHTML=`👊 Punch · 🦶 Kick · ✨ <b>${c.special}</b> blast · 🔥 Power-up`;
+  $("outfitStyleLbl").textContent=style==="chibi"?"Chibi":"Anime";
+  $("outfits").innerHTML=c.outfits.map((of,i)=>
+    `<button class="outfit ${i===o?'sel':''}" data-o="${i}" aria-label="Outfit ${of[0]}">
+       <img src="${art(c,style,i)}" alt=""><span>${of[0]}</span></button>`).join("");
+  document.querySelectorAll(".outfit").forEach(b=>b.onclick=()=>{
+    outfitSel[c.id][style]=+b.dataset.o; renderAll();
+  });
+  try{preloadSprites();}catch(e){}
+}
+function renderAll(){renderRoster();renderDetail();}
+function segWire(id,attr,fn){
+  $(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    $(id).querySelectorAll("button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); fn(b.dataset[attr]);
+  });
+}
+segWire("styleSeg","style",v=>setStyle(v));
+segWire("cpuSeg","cpu",v=>cpuStyleMode=v);
+segWire("diffSeg","diff",v=>setDiff(+v));
+renderAll();
+
+/* ---------- sound ---------- */
+let AC=null, soundOn=true;
+function beep(f,d,type,g){
+  if(!soundOn)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended")AC.resume();
+    const o=AC.createOscillator(),gn=AC.createGain();
+    o.type=type||"square";o.frequency.value=f;
+    gn.gain.setValueAtTime((g||.06)*vols.sound*vols.sfx*1.6,AC.currentTime);
+    gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(d||.09));
+    o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+(d||.09));
+  }catch(e){}
+}
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";};
+
+/* ---------- fighters: the actual selected outfit art, large ---------- */
+function rr(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath();}
+function ell(x,cx,cy,rx,ry){x.beginPath();x.ellipse(cx,cy,rx,ry,0,0,7);x.fill();}
+
+const cv=$("game"), ctx=cv.getContext("2d");
+let W=960,H=540,GROUND=470,U=1;
+function spriteH(f){const port=W<H;
+  /* landscape fighters ~60% (chibi) / 65% (anime) of arena height,
+     like the gameplay sample — not filling the whole arena */
+  return Math.min(H*(f.st==="chibi"?(port?.43:.60):(port?.52:.65)),
+                  W*(f.st==="chibi"?(port?.55:.30):(port?.62:.33)),port?440:470);}
+/* fighters stay clear of Raven & Lola ringside at the left of the arena */
+function fightBounds(){return W<H?{lo:W*.315,hi:W*.80}:{lo:W*.29,hi:W*.86};}
+function fitStage(){
+  const st=$("stage"); if(!st)return;
+  W=Math.max(300,st.clientWidth); H=Math.max(300,st.clientHeight);
+  const dpr=Math.min(1.6,window.devicePixelRatio||1);
+  cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  GROUND=H*(W>=H?.92:.865);
+  U=Math.max(.5,Math.min(1.6,Math.min(H*(W<H?.57:.60),W*(W<H?.60:.36))/300));
+  const bd=fightBounds();
+  [P,CPU].forEach(f=>{if(!f)return;
+    f.x=Math.max(bd.lo,Math.min(bd.hi,f.x));
+    if(f.y>GROUND||phase!=="fight")f.y=GROUND;});
+}
+addEventListener("resize",()=>{if(!$("fightScreen").hidden)fitStage();});
+
+/* sprite cache: clean cutouts of the exact selected outfit art */
+const spriteCache={};
+/* Outfit pose frames are baked per outfit (see poseFile) from the classic
+   stance sheets, recolored to each outfit panel's sampled colors with its
+   items added (Mini Me's Street cap, Shadow hoods/mask, sneakers, tees).
+   The runtime tint below is retained only as a fallback helper; the arena
+   loads the baked outfit files so what was picked is what fights. */
+const RECOLOR_RULES={ /* [classicRGB, role T/B/A/S(split), maxDist, minSat, minLum] */
+ minime:[[[242,109,29],"S",125,65,0]],
+ blaze:[[[29,47,122],"S",125,45,0]],
+ mira:[[[14,154,167],"T",115,35,0],[[242,237,224],"B",95,0,.68]],
+ vex:[[[90,40,160],"T",105,40,0],[[28,24,48],"B",85,0,0]],
+ bao:[[[92,122,46],"S",120,30,0]],
+ frost:[[[37,99,201],"S",130,30,0],[[29,35,55],"B",80,0,0]],
+ poppy:[[[245,245,245],"T",90,0,.72],[[35,32,43],"B",90,0,0],[[255,77,141],"A",110,65,0]],
+ scarlet:[[[247,243,234],"S",100,0,.65],[[200,30,46],"A",115,55,0]],
+ wei:[[[36,86,200],"S",125,35,0]]};
+function hexRGB(c){c=c.replace("#","");if(c.length===3)c=c.split("").map(x=>x+x).join("");
+  return [parseInt(c.slice(0,2),16),parseInt(c.slice(2,4),16),parseInt(c.slice(4,6),16)];}
+function recolorCanvas(cvs,charId,st,outfit){
+  const rules=RECOLOR_RULES[charId]; if(!rules||!outfit)return;
+  const g=cvs.getContext("2d"),W=cvs.width,H=cvs.height;
+  const img=g.getImageData(0,0,W,H),d=img.data;
+  const targets={T:hexRGB(outfit[1]),B:hexRGB(outfit[2]),A:hexRGB(outfit[3])};
+  const head=H*(st==="chibi"?(charId==="vex"?.50:.44):.22), waist=H*.60;
+  for(let y=Math.floor(head);y<H;y++)for(let x=0;x<W;x++){
+    const i=(y*W+x)*4; if(d[i+3]<24)continue;
+    const r=d[i],gr=d[i+1],b=d[i+2];
+    if(r>150&&r>gr+18&&gr>b+8&&r-b>45&&r-b<150)continue; /* skin */
+    const sat=Math.max(r,gr,b)-Math.min(r,gr,b);
+    const lum=(.299*r+.587*gr+.114*b)/255;
+    let best=null,bestD=1e9;
+    for(const [col,role,maxD,minSat,minLum] of rules){
+      if(sat<minSat||lum<minLum)continue;
+      const dist=Math.hypot(r-col[0],gr-col[1],b-col[2]);
+      if(dist<maxD&&dist<bestD){bestD=dist;best=role;}
+    }
+    if(!best)continue;
+    const t=targets[best==="S"?(y<=waist?"T":"B"):best];
+    const tl=Math.max(.08,(.299*t[0]+.587*t[1]+.114*t[2])/255);
+    let scale=Math.min(2,Math.max(.35,lum/tl)); if(tl>.5)scale*=1.15;
+    d[i]=Math.min(255,t[0]*scale);d[i+1]=Math.min(255,t[1]*scale);d[i+2]=Math.min(255,t[2]*scale);
+  }
+  g.putImageData(img,0,0);
+}
+function loadCutout(src,recolor){
+  const rec={ready:false,canvas:null,tint:null,tints:{},aspect:.68};
+  const img=new Image();
+  img.onload=()=>{
+    rec.aspect=img.naturalWidth/img.naturalHeight;
+    const cvs=document.createElement("canvas");
+    cvs.width=img.naturalWidth;cvs.height=img.naturalHeight;
+    cvs.getContext("2d").drawImage(img,0,0);
+    if(recolor)recolorCanvas(cvs,recolor.id,recolor.st,recolor.outfit);
+    rec.canvas=cvs;
+    const tc=document.createElement("canvas");tc.width=cvs.width;tc.height=cvs.height;
+    const tg=tc.getContext("2d");tg.drawImage(cvs,0,0);
+    tg.globalCompositeOperation="source-in";tg.fillStyle="#fff";tg.fillRect(0,0,tc.width,tc.height);
+    rec.tint=tc;rec.ready=true;
+  };
+  img.src=src;
+  return rec;
+}
+function getSprite(c,st,o){
+  const key=c.id+"-"+st+"-"+o;
+  if(!spriteCache[key])spriteCache[key]=loadCutout(A("assets/sprites/"+key+".webp"));
+  return spriteCache[key];
+}
+/* Real pose-frame animation for EVERY fighter in both styles, cut from
+   the stance sheets: idle / idle2 / punch / kick / block / hurt / blast,
+   plus power and fallen-KO frames where the sheets have them. Missing
+   frames fall back to a related real pose (power->blast, ko->hurt
+   rotated flat, idle2->the exact selected outfit's standing sprite),
+   never to a single frozen punch picture.
+   Outfits: every pose also exists baked in Street / Golden / Shadow
+   (poses/<fighter>-<style>-<outfit>-<pose>.webp), recolored from the
+   repaired classic frame in the outfit panel's colors — clothing only,
+   with smooth masks, so skin, hair, eyes and energy effects keep their
+   own colors and no split lines, blobs or see-through patches appear.
+   Every frame was checked on a checkerboard: complete solid bodies,
+   legs and feet present, no background remnants. Mini Me is the approved Westchester sheet:
+   round face, light blue eyes, freckles, salt-and-pepper beard, short
+   hair — Classic orange gi + navy Westchester cap, Street navy
+   Westchester hoodie/jeans/cap, Golden white-and-gold armor + cap,
+   Shadow black/red ninja hood with NO mask, beard visible. His pose
+   frames are cut from pose sheets generated from that approved sheet;
+   select/outfit/VS/portrait art is cropped straight from it.
+   The fighter in the arena always matches the outfit that was picked. */
+const POSE_NAMES=["idle","idle2","punch","kick","block","hurt","blast","power","ko"];
+const POSE_EXTRA={ /* sets with a dedicated file for these frames */
+ idle2:{"minime-chibi":1,"minime-anime":1,"bao-chibi":1,"bao-anime":1,"frost-chibi":1},
+ power:{"minime-chibi":1,"minime-anime":1,"bao-chibi":1,"bao-anime":1,"frost-chibi":1},
+ ko:{"minime-chibi":1,"minime-anime":1}}; /* Bao KO art was cropped at the head; his complete hurt frame rotates flat instead */
+function poseFile(f,name){
+  const set=f.c.id+"-"+f.st;
+  if(name==="idle2"&&!POSE_EXTRA.idle2[set])return null; /* standing sprite */
+  if(name==="power"&&!POSE_EXTRA.power[set])name="blast";
+  if(name==="ko"&&!POSE_EXTRA.ko[set])name="hurt";
+  /* baked outfit variant: exact panel colors/items for Street/Golden/Shadow */
+  return A("assets/poses/"+set+(f.outfit>0?"-"+f.outfit:"")+"-"+name+".webp");
+}
+function getPose(f,name){
+  const key="pose-"+f.c.id+"-"+f.st+"-"+f.outfit+"-"+name;
+  if(!spriteCache[key]){
+    /* idle2 fallback is the exact selected outfit sprite, cap/hood and all */
+    const src=poseFile(f,name)||(A("assets/sprites/"+f.c.id+"-"+f.st+"-"+f.outfit+".webp"));
+    spriteCache[key]=loadCutout(src,null);
+  }
+  return spriteCache[key];
+}
+function preloadSprites(){
+  const load=(c,st,o)=>{getSprite(c,st,o);
+    POSE_NAMES.forEach(n=>getPose({c:c,st:st,outfit:o},n));};
+  load(CHARS[sel],style,outfitSel[CHARS[sel].id][style]);
+  if(cpuChar)load(cpuChar,cpuStyle,cpuOutfit);
+}
+/* Which pose frame is on screen right now: idle breathes between two
+   guard frames, walking steps between them, attacks wind up / strike /
+   recover through different frames. Arms and legs really move. */
+const ss=k=>{k=Math.max(0,Math.min(1,k));return k*k*(3-2*k);}; /* smoothstep ease */
+function poseNameFor(f,t){
+  if(f.ko)return "ko";
+  if(f.hitT>0)return "hurt";
+  if(f.atk==="punch")return f.atkT<.055?"idle":f.atkT<.20?"punch":"idle2";
+  if(f.atk==="kick")return f.atkT<.075?"idle":f.atkT<.27?"kick":"idle2";
+  if(f.atk==="blast")return f.atkT<.16?"power":"blast";
+  if(f.atk==="power")return "power";
+  if(f.block)return "block";
+  const grounded=f.y>=GROUND-2;
+  if(!grounded)return "idle2"; /* tucked jump frame */
+  if(Math.abs(f.vx)>36&&phase==="fight")
+    return Math.floor(f.walkPh/Math.PI)%2?"idle2":"idle"; /* step cycle */
+  return Math.floor(t/.62+(f.isPlayer?0:.5))%2?"idle2":"idle"; /* idle cycle */
+}
+/* Per-fighter animation state, advanced once per frame with real dt:
+   pose-frame crossfade, smoothed pose transforms (bob/lunge/rotation/
+   squash), a turn-around that squashes through instead of mirror-
+   popping, and HUD bars that glide instead of snapping. */
+function updateAnim(f,dt,t){
+  if(f.faceVis===undefined){f.faceVis=f.facing;f.poseName=null;f.prevPoseName=null;
+    f.poseBlend=1;f.poseBlendDur=.08;f.sp=null;f.dispHp=f.hp;f.dispEn=f.energy;}
+  f.faceVis+=(f.facing-f.faceVis)*Math.min(1,dt*17);
+  if(Math.abs(f.facing-f.faceVis)<.01)f.faceVis=f.facing;
+  const pn=poseNameFor(f,t);
+  if(f.poseName===null){f.poseName=pn;}
+  else if(pn!==f.poseName){
+    f.prevPoseName=f.poseName;f.poseName=pn;f.poseBlend=0;
+    f.poseBlendDur=(pn==="punch"||pn==="kick"||pn==="blast"||pn==="hurt")?.06:.07;
+  }
+  if(f.poseBlend<1)f.poseBlend=Math.min(1,f.poseBlend+dt/f.poseBlendDur);
+  const target=poseFor(f,t); f.curPose=target;
+  if(!f.sp)f.sp={bob:target.bob,lift:target.lift,lunge:target.lunge,rot:target.rot,sx:target.sx,sy:target.sy};
+  const rate=(f.atk||f.hitT>0)?24:13, k=1-Math.exp(-rate*dt);
+  ["bob","lift","lunge","rot","sx","sy"].forEach(key=>{f.sp[key]+=(target[key]-f.sp[key])*k;});
+  if(Math.abs(f.dispHp-f.hp)>f.maxHp*.5)f.dispHp=f.hp;
+  f.dispHp+=(f.hp-f.dispHp)*Math.min(1,dt*7);
+  f.dispEn+=(f.energy-f.dispEn)*Math.min(1,dt*12);
+}
+
+/* Animated fighter: pose-frame swap where sheets exist, plus layered
+   squash/stretch, lunge, recoil and effects on the exact art for everyone. */
+function drawSprite(f,t){
+  const rawPose=f.curPose||poseFor(f,t);
+  const pose=f.sp?Object.assign({},rawPose,f.sp):rawPose;
+  const pName=f.poseName||poseNameFor(f,t);
+  let rec=getPose(f,pName);
+  if(!rec.ready)rec=getSprite(f.c,f.st,f.outfit);
+  /* exactly one opaque pose frame on screen — no crossfade, so no
+     ghost double-image mid-swap; smoothness comes from the eased
+     bob/lunge/rotation transforms, not from blending two bodies */
+  const faceVis=(f.faceVis===undefined?f.facing:f.faceVis);
+  const framed=rec.ready;
+  const fallenKO=f.ko&&pName==="ko"&&!!POSE_EXTRA.ko[f.c.id+"-"+f.st];
+  const sh=spriteH(f)*(framed?1.02:1);
+  const sw=sh*rec.aspect;
+  let cx=f.x+f.facing*pose.lunge; const cy=f.y+pose.bob+pose.lift;
+  if(f.ko)cx=Math.max(sw*.42,Math.min(W-sw*.42,cx)); /* fallen body stays in frame, off the cats */
+  // ground shadow, shrinking/fading with height
+  const hgt=Math.max(0,GROUND-f.y), hFrac=Math.min(1,hgt/(H*.45));
+  ctx.fillStyle="rgba(50,28,10,"+(.42-.24*hFrac)+")";
+  ell(ctx,f.x,GROUND+7,sw*.34*(1-.45*hFrac),Math.max(3,sh*.035*(1-.4*hFrac)));
+  // power aura: flickering silhouette flames + rising embers + ground ring
+  if(f.powerT>0&&rec.ready){
+    ctx.strokeStyle=f.c.blast;ctx.globalAlpha=.4+.22*Math.sin(t*9);
+    ctx.lineWidth=3*U;ctx.beginPath();
+    ctx.ellipse(f.x,GROUND+6,sw*(.42+.05*Math.sin(t*9)),sh*.055,0,0,7);ctx.stroke();
+    ctx.globalAlpha=1;
+    if(Math.random()<.85)particles.push({x:f.x+(Math.random()-.5)*sw*.85,y:f.y-4*U,
+      vx:(Math.random()-.5)*72,vy:-(156+Math.random()*132)*U,life:.55,t:0,col:f.c.blast,r:(2.5+Math.random()*3)*U});
+  }
+  ctx.save();
+  ctx.translate(cx,cy);
+  if(pose.ko&&!fallenKO){
+    const fall=Math.min(1,(f.koT||0)*2.6), ease=1-Math.pow(1-fall,3);
+    ctx.scale(faceVis,1); /* fallen body mirrors too: head away from opponent */
+    ctx.rotate(-1.30*ease);
+    ctx.translate(sh*.16*ease,-sh*.02);
+    ctx.filter="brightness(.92)";
+  }else if(pose.ko){
+    ctx.scale(faceVis,1);
+    ctx.filter="brightness(.94) saturate(.85)"; /* already-fallen frame */
+  }else{
+    ctx.rotate(faceVis*pose.rot*.55);
+    ctx.scale(faceVis*(1+(pose.sx-1)*.6),1+(pose.sy-1)*.6);
+  }
+  if(f.powerT>0){ctx.shadowColor=f.c.blast;ctx.shadowBlur=(30+10*Math.sin(t*22))*U;}
+  if(rec.ready){
+    ctx.globalAlpha=1;
+    ctx.drawImage(rec.canvas,-sw/2,-sh,sw,sh);
+    if(pose.hit&&f.hitT>0&&!f.ko){ctx.globalAlpha=.28*Math.min(1,f.hitT*5); /* brief flash, never ghost-white */
+      ctx.drawImage(rec.tint,-sw/2,-sh,sw,sh);ctx.globalAlpha=1;}
+  }else{
+    ctx.fillStyle="rgba(24,14,48,.88)";rr(ctx,-sw/2,-sh,sw,sh,22);ctx.fill();
+    ctx.fillStyle="#fff";ctx.font="900 "+Math.round(20*U)+"px Nunito,sans-serif";ctx.textAlign="center";
+    ctx.fillText(f.c.name,0,-sh/2);
+  }
+  ctx.restore();
+  // speed lines trailing a strike
+  if(pose.strike>.25){
+    ctx.strokeStyle="rgba(255,255,255,"+(.55*pose.strike)+")";ctx.lineWidth=2.6*U;ctx.lineCap="round";
+    for(let i=0;i<5;i++){const yy=cy-sh*(.3+i*.15),xx=cx-f.facing*sw*.4;
+      ctx.beginPath();ctx.moveTo(xx,yy);
+      ctx.lineTo(xx-f.facing*(52+((i*31)%40))*U*pose.strike,yy+(i-2)*3*U);ctx.stroke();}
+  }
+  // kick arc swoosh
+  if(pose.kickArc>.05){
+    ctx.save();ctx.translate(cx,cy-sh*.48);ctx.scale(f.facing,1);
+    for(let i=0;i<3;i++){
+      ctx.strokeStyle="rgba(255,255,255,"+(.5*pose.kickArc*(1-i*.28))+")";
+      ctx.lineWidth=(7-i*2)*U;ctx.lineCap="round";
+      ctx.beginPath();ctx.arc(0,0,sw*(.52+i*.09),-1.25+pose.kickArc*.5,.55+pose.kickArc*.7);ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // impact starburst at fist / foot on strike frames
+  if(pose.strike>.55){
+    const ix=cx+f.facing*sw*(pose.kicking?.52:.44), iy=cy-sh*(pose.kicking?.5:.62);
+    const a=(pose.strike-.55)/.45, R=(30+26*a)*U;
+    ctx.save();ctx.translate(ix,iy);ctx.globalAlpha=.9*a;
+    ctx.strokeStyle="#fff3b0";ctx.lineWidth=3.4*U;ctx.lineCap="round";
+    ctx.shadowColor="#ffb020";ctx.shadowBlur=12*U;
+    for(let i=0;i<8;i++){const ang=i*Math.PI/4+t*3;
+      ctx.beginPath();ctx.moveTo(Math.cos(ang)*R*.35,Math.sin(ang)*R*.35);
+      ctx.lineTo(Math.cos(ang)*R,Math.sin(ang)*R);ctx.stroke();}
+    ctx.fillStyle="#fff";ell(ctx,0,0,R*.22,R*.22);
+    ctx.restore();ctx.globalAlpha=1;ctx.shadowBlur=0;
+  }
+  // block shield (drawn shield only when the frame has none baked in)
+  if(f.block){
+    const pulse=1+Math.sin(t*10)*.05;
+    ctx.strokeStyle="rgba(130,220,255,.95)";ctx.lineWidth=5*U;
+    ctx.shadowColor="#54c8ff";ctx.shadowBlur=16*U;
+    ctx.beginPath();ctx.ellipse(cx+f.facing*sw*.34,cy-sh*.52,sw*.3*pulse,sh*.5*pulse,0,
+      f.facing>0?-1.25:Math.PI-1.25,f.facing>0?1.25:Math.PI+1.25);ctx.stroke();
+    ctx.strokeStyle="rgba(190,240,255,.5)";ctx.lineWidth=2*U;
+    ctx.beginPath();ctx.ellipse(cx+f.facing*sw*.34,cy-sh*.52,sw*.24*pulse,sh*.43*pulse,0,
+      f.facing>0?-1.1:Math.PI-1.1,f.facing>0?1.1:Math.PI+1.1);ctx.stroke();
+    ctx.shadowBlur=0;
+  }
+  // blast charge orb growing at the fist before it fires
+  if(pose.cast){
+    const ox=cx+f.facing*sw*.46,oy=cy-sh*.62,R=(16+30*pose.cast)*U;
+    const g=ctx.createRadialGradient(ox,oy,2,ox,oy,R);
+    g.addColorStop(0,"#fff");g.addColorStop(.4,f.c.blast);g.addColorStop(1,f.c.blast+"00");
+    ctx.fillStyle=g;ell(ctx,ox,oy,R,R);
+  }
+  // KO stars circling the fallen fighter's head
+  if(f.ko){
+    ctx.fillStyle="#ffd75e";ctx.font="900 "+Math.round(17*U)+"px Nunito,sans-serif";
+    ctx.textAlign="center";ctx.shadowColor="#ffb020";ctx.shadowBlur=8*U;
+    for(let i=0;i<3;i++){const a=t*3.2+i*2.09;
+      ctx.fillText("★",cx+Math.cos(a)*sw*.30,cy-sh*(fallenKO?.30:.16)+Math.sin(a)*9*U);}
+    ctx.shadowBlur=0;
+  }
+}
+
+/* (KO stars are drawn in drawSprite) */
+/* ---------- arenas: 5 stages, one picked RANDOM every fight ----------
+   Sakura Dojo (Raven & Lola painted in) + Neon Rooftop, Ancient Temple,
+   Ice Cave and Lava Volcano from Eric's approved sample. Raven (black,
+   tiny white chin patch) and Lola (tabby, white muzzle/chest/paws) sit
+   ringside bottom-left in every arena, blinking, tails swaying, bouncing
+   when a combo heats up. */
+const ARENAS=[
+ {id:"dojo",  name:"Sakura Dojo",   icon:"🌸", wide:A("assets/arena-wide.webp"),  tall:A("assets/arena-tall.webp"), focal:.5,  catsBaked:true,  amb:"petal", floor:"rgba(70,40,15,.28)"},
+ {id:"neon",  name:"Neon Rooftop",  icon:"🌆", wide:A("assets/arena-neon.webp"),   focal:.5,  amb:"neon",  floor:"rgba(20,8,40,.30)"},
+ {id:"temple",name:"Ancient Temple",icon:"🏛️", wide:A("assets/arena-temple.webp"), focal:.58, amb:"leaf",  floor:"rgba(40,34,12,.26)"},
+ {id:"ice",   name:"Ice Cave",      icon:"🧊", wide:A("assets/arena-ice.webp"),    focal:.5,  amb:"snow",  floor:"rgba(16,44,80,.24)"},
+ {id:"lava",  name:"Lava Volcano",  icon:"🌋", wide:A("assets/arena-lava.webp"),   focal:.58, amb:"ember", floor:"rgba(50,12,4,.30)"}];
+ARENAS.forEach(a=>{a.imgWide=new Image();a.imgWide.src=a.wide+ASSET_V;
+  if(a.tall){a.imgTall=new Image();a.imgTall.src=a.tall+ASSET_V;}});
+let arena=ARENAS[0], lastArenaId=null;
+/* ?arena=neon|temple|ice|lava|dojo pins a stage (QA screenshots) */
+const arenaPin=(location.search.match(/[?&]arena=(\w+)/)||[])[1];
+function pickArena(){
+  const pinned=ARENAS.find(a=>a.id===arenaPin);
+  if(pinned){arena=pinned;lastArenaId=arena.id;return arena;}
+  let pool=ARENAS.filter(a=>a.id!==lastArenaId); /* random, never twice in a row */
+  arena=pool[Math.floor(Math.random()*pool.length)];
+  lastArenaId=arena.id;return arena;
+}
+let petals=Array.from({length:30},()=>({x:Math.random(),y:Math.random(),s:2.5+Math.random()*4.5,v:.25+Math.random()*.6,ph:Math.random()*7}));
+function drawCat(cx,baseY,s,opt,t){
+  /* one sitting chibi cat: cushion, body, head, ears, tail, blink */
+  const bounce=opt.excited?Math.abs(Math.sin(t*9+opt.ph))*s*.07:Math.sin(t*2.1+opt.ph)*s*.012;
+  const by=baseY-bounce;
+  ctx.fillStyle=opt.cushion;ell(ctx,cx,baseY+s*.015,s*.62,s*.13);
+  ctx.fillStyle="rgba(0,0,0,.22)";ell(ctx,cx,baseY+s*.045,s*.5,s*.07);
+  /* tail curling round the side, tip swaying */
+  ctx.strokeStyle=opt.fur;ctx.lineWidth=s*.13;ctx.lineCap="round";
+  ctx.beginPath();ctx.moveTo(cx-opt.dir*s*.34,by-s*.1);
+  ctx.quadraticCurveTo(cx-opt.dir*s*.72,by-s*.16,cx-opt.dir*s*.66,by-s*.52+Math.sin(t*2.6+opt.ph)*s*.06);ctx.stroke();
+  if(opt.tabby){ctx.strokeStyle=opt.stripe;ctx.lineWidth=s*.05;
+    ctx.beginPath();ctx.moveTo(cx-opt.dir*s*.7,by-s*.34);ctx.lineTo(cx-opt.dir*s*.6,by-s*.3);ctx.stroke();}
+  /* body */
+  ctx.fillStyle=opt.fur;ell(ctx,cx,by-s*.34,s*.4,s*.38);
+  if(opt.chest){ctx.fillStyle="#f6f1e8";ell(ctx,cx,by-s*.3,s*.2,s*.27);}
+  /* front legs + paws */
+  ctx.fillStyle=opt.fur;
+  rr(ctx,cx-s*.24,by-s*.34,s*.15,s*.32,s*.07);ctx.fill();
+  rr(ctx,cx+s*.09,by-s*.34,s*.15,s*.32,s*.07);ctx.fill();
+  ctx.fillStyle=opt.paw;
+  ell(ctx,cx-s*.165,by-s*.035,s*.1,s*.055);ell(ctx,cx+s*.165,by-s*.035,s*.1,s*.055);
+  /* head */
+  const hy=by-s*.86;
+  ctx.fillStyle=opt.fur;
+  [[-1],[1]].forEach(([d])=>{ctx.beginPath();
+    ctx.moveTo(cx+d*s*.3,hy-s*.14);ctx.lineTo(cx+d*s*.36,hy-s*.46);ctx.lineTo(cx+d*s*.05,hy-s*.3);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle="#f2a7bb";ctx.beginPath();
+    ctx.moveTo(cx+d*s*.27,hy-s*.2);ctx.lineTo(cx+d*s*.31,hy-s*.39);ctx.lineTo(cx+d*s*.13,hy-s*.28);
+    ctx.closePath();ctx.fill();ctx.fillStyle=opt.fur;});
+  ell(ctx,cx,hy,s*.37,s*.33);
+  if(opt.tabby){ctx.strokeStyle=opt.stripe;ctx.lineWidth=s*.045;ctx.lineCap="round";
+    [-.14,0,.14].forEach(o=>{ctx.beginPath();ctx.moveTo(cx+o*s,hy-s*.32);ctx.lineTo(cx+o*s,hy-s*.2);ctx.stroke();});
+    [-1,1].forEach(d=>{ctx.beginPath();ctx.moveTo(cx+d*s*.34,hy-s*.02);ctx.lineTo(cx+d*s*.24,hy+s*.02);ctx.stroke();});}
+  if(opt.muzzle){ctx.fillStyle="#f6f1e8";ell(ctx,cx,hy+s*.16,s*.19,s*.13);}
+  if(opt.chin){ctx.fillStyle="#f6f1e8";ell(ctx,cx,hy+s*.26,s*.09,s*.06);} /* Raven's tiny white chin patch */
+  /* eyes (blink), nose, mouth, whiskers */
+  const blink=(t*.37+opt.ph)%3.4<.12;
+  [-1,1].forEach(d=>{
+    if(blink){ctx.strokeStyle=opt.eyeLine;ctx.lineWidth=s*.035;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(cx+d*s*.2-s*.07,hy-s*.03);ctx.lineTo(cx+d*s*.2+s*.07,hy-s*.03);ctx.stroke();}
+    else{ctx.fillStyle=opt.eye;ell(ctx,cx+d*s*.2,hy-s*.03,s*.075,s*.095);
+      ctx.fillStyle="#191410";ell(ctx,cx+d*s*.2,hy-s*.03,s*.032,s*.07);
+      ctx.fillStyle="#fff";ell(ctx,cx+d*s*.2+s*.025,hy-s*.07,s*.022,s*.022);}});
+  ctx.fillStyle="#e87a92";ctx.beginPath();
+  ctx.moveTo(cx-s*.045,hy+s*.09);ctx.lineTo(cx+s*.045,hy+s*.09);ctx.lineTo(cx,hy+s*.15);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=opt.eyeLine;ctx.lineWidth=s*.028;ctx.lineCap="round";
+  ctx.beginPath();ctx.arc(cx-s*.05,hy+s*.14,s*.05,.15,Math.PI*.75);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx+s*.05,hy+s*.14,s*.05,Math.PI*.25,Math.PI*.85);ctx.stroke();
+  ctx.strokeStyle=opt.whisker;ctx.lineWidth=s*.02;
+  [-1,1].forEach(d=>{[-.03,.05].forEach(o=>{ctx.beginPath();
+    ctx.moveTo(cx+d*s*.2,hy+s*(.1+o));ctx.lineTo(cx+d*s*.52,hy+s*(.06+o*1.6));ctx.stroke();});});
+  if(opt.bell){ctx.fillStyle="#ffc233";ell(ctx,cx,by-s*.58,s*.06,s*.06);
+    ctx.strokeStyle="#c81e2e";ctx.lineWidth=s*.045;
+    ctx.beginPath();ctx.arc(cx,hy+s*.3,s*.2,.25,Math.PI-.25);ctx.stroke();}
+}
+function drawCats(t){
+  if(arena.catsBaked)return; /* dojo already has Raven & Lola painted in */
+  const port=W<H, s=Math.min(H*(port?.105:.125),W*(port?.135:.072));
+  const baseY=GROUND+H*.012, excited=combo>=3||phase==="roundEnd";
+  drawCat(W*(port?.09:.055),baseY,s,{fur:"#23202b",paw:"#23202b",chin:true,eye:"#b8e356",
+    eyeLine:"#0e0c14",whisker:"rgba(255,255,255,.75)",cushion:"#c8402e",dir:1,ph:0,bell:true,excited},t);
+  drawCat(W*(port?.235:.125),baseY,s*.94,{fur:"#9a7b5e",stripe:"#5e4630",tabby:true,muzzle:true,
+    chest:true,paw:"#f6f1e8",eye:"#7ec850",eyeLine:"#3a2a1c",whisker:"rgba(255,255,255,.8)",
+    cushion:"#2e5a8c",dir:-1,ph:1.7,bell:true,excited},t);
+}
+function drawArena(t){
+  const img=(W<H&&arena.imgTall)?arena.imgTall:arena.imgWide;
+  if(img.complete&&img.naturalWidth){
+    const sc=Math.max(W/img.naturalWidth,H/img.naturalHeight);
+    const dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;
+    /* focal point stays in frame when portrait crops the sides */
+    const dx=Math.max(W-dw,Math.min(0,W/2-dw*arena.focal));
+    ctx.drawImage(img,dx,H-dh,dw,dh);
+  }else{
+    const sky=ctx.createLinearGradient(0,0,0,H);
+    sky.addColorStop(0,"#7ec8f7");sky.addColorStop(.65,"#ffd9a8");sky.addColorStop(1,"#8a5a2e");
+    ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+  }
+  const fl=ctx.createLinearGradient(0,GROUND-H*.16,0,H);
+  fl.addColorStop(0,"rgba(255,220,170,0)");fl.addColorStop(1,arena.floor);
+  ctx.fillStyle=fl;ctx.fillRect(0,GROUND-H*.16,W,H*.16+(H-GROUND));
+  drawCats(t);
+  /* ambient particles, themed per arena */
+  const petDt=Math.min(.05,Math.max(0,t-(drawArena.lastT||t)));drawArena.lastT=t;
+  petals.forEach((p,i)=>{
+    const rise=arena.amb==="ember";
+    p.y+=(rise?-1:1)*p.v/H*132*petDt*(arena.amb==="snow"?.55:1);
+    p.x+=Math.sin(t*1.4+p.ph)*.036*petDt+(arena.amb==="neon"?.02*petDt:0);
+    if(p.y>1.02){p.y=-.02;p.x=Math.random();}
+    if(p.y<-.02){p.y=1.02;p.x=Math.random();}
+    ctx.save();ctx.translate(p.x*W,p.y*H);
+    if(arena.amb==="petal"){ctx.fillStyle="rgba(255,175,210,.9)";ctx.rotate(t+p.ph);ell(ctx,0,0,p.s*U,p.s*.55*U);}
+    else if(arena.amb==="leaf"){ctx.fillStyle=i%3?"rgba(140,220,120,.8)":"rgba(255,210,110,.85)";ctx.rotate(t*.8+p.ph);ell(ctx,0,0,p.s*U,p.s*.5*U);}
+    else if(arena.amb==="snow"){ctx.fillStyle="rgba(240,250,255,.92)";ell(ctx,0,0,p.s*.62*U,p.s*.62*U);}
+    else if(arena.amb==="ember"){ctx.fillStyle=i%3?"rgba(255,150,50,.95)":"rgba(255,210,90,.95)";
+      ctx.shadowColor="#ff7a1c";ctx.shadowBlur=7*U;ell(ctx,0,0,p.s*.55*U,p.s*.55*U);}
+    else{ctx.fillStyle=i%2?"rgba(255,77,190,.85)":"rgba(60,220,255,.85)";
+      ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=8*U;ell(ctx,0,0,p.s*.5*U,p.s*.5*U);}
+    ctx.restore();});
+  ctx.shadowBlur=0;
+}
+
+/* ---------- game state ---------- */
+let P=null,CPU=null,projectiles=[],particles=[],floaters=[];
+let phase="idle",phaseT=0,roundNum=1,wins=[0,0],timer=60,ladderIdx=0,ladderOrder=[],shake=0,combo=0,comboT=0,comboLabel="",comboPop=0,hitstop=0;
+let cpuChar=null,cpuStyle="chibi",cpuOutfit=0,lastTime=0,rafId=null,paused=false;
+const keys={};
+function makeFighter(c,st,outfit,x,isPlayer){
+  const hp=100+(c.stats[2]-6)*4;
+  return {c,st,outfit,x,y:GROUND,vx:0,vy:0,facing:isPlayer?1:-1,hp,maxHp:hp,energy:30,
+    atk:null,atkT:0,hitT:0,block:false,cool:0,powerT:0,walkPh:0,ko:false,isPlayer,chain:[],chainT:0,buffered:null,
+    aiT:0,aiMove:0,landT:0,dustT:0,blastAt:-1,koT:0,prevVy:0,speed:(2.6+c.stats[1]*.28)*Math.max(.5,Math.min(1.3,W/960*1.35)),power:.75+c.stats[0]*.07};
+}
+function startLadder(){
+  if(gameMode==="ladder"){
+    ladderOrder=CHARS.map((c,i)=>i).filter(i=>i!==sel);
+    ladderOrder.sort((a,b)=>CHARS[a].stats.reduce((s,v)=>s+v,0)-CHARS[b].stats.reduce((s,v)=>s+v,0));
+  }else if(gameMode==="fight"){
+    const pool=CHARS.map((c,i)=>i).filter(i=>i!==sel);
+    ladderOrder=[pool[Math.floor(Math.random()*pool.length)]];
+  }else{ // versus / training: chosen opponent
+    ladderOrder=[oppSel===sel?(sel+1)%CHARS.length:oppSel];
+  }
+  ladderIdx=0; startMatch();
+}
+function startMatch(){
+  const pc=CHARS[sel];
+  cpuChar=CHARS[ladderOrder[ladderIdx]];
+  cpuStyle=cpuStyleMode==="match"?style:cpuStyleMode==="random"?(Math.random()<.5?"chibi":"anime"):cpuStyleMode;
+  cpuOutfit=(gameMode==="versus"||gameMode==="training")?outfitSel[cpuChar.id][cpuStyle]:Math.floor(Math.random()*4);
+  wins=[0,0];roundNum=1;
+  pickArena(); /* random arena every fight */
+  showOnly("fightScreen");fitStage();preloadSprites();
+  $("ladderPill").textContent=(gameMode==="ladder"?`🏆 Ladder ${ladderIdx+1} / ${ladderOrder.length}`:
+    gameMode==="fight"?"👊 Quick Fight":gameMode==="versus"?"⚔️ Versus":"🎯 Training")+
+    " · "+arena.icon+" "+arena.name;
+  $("matchPill").textContent=`${pc.name} (${style}) vs ${cpuChar.name} (${cpuStyle})`;
+  showVs();
+}
+function showVs(){
+  phase="vs";phaseT=0;
+  if(!rafId){lastTime=performance.now();rafId=requestAnimationFrame(loop);}
+  const pc=CHARS[sel];
+  const ov=$("overlay");ov.hidden=false;
+  fitStage();preloadSprites();drawFrame(performance.now()/1000);
+  ov.innerHTML=`<div class="vs">
+      <div><img src="${art(pc,style,outfitSel[pc.id][style])}" alt=""><p>${pc.name}<br><small>${pc.outfits[outfitSel[pc.id][style]][0]}</small></p></div>
+      <div class="x">VS</div>
+      <div><img src="${art(cpuChar,cpuStyle,cpuOutfit)}" alt=""><p>${cpuChar.name}<br><small>${cpuChar.outfits[cpuOutfit][0]}</small></p></div>
+    </div>
+    <p>${arena.icon} <b>${arena.name}</b> — Raven &amp; Lola ringside 🐈‍⬛🐈</p>
+    <button class="btn primary" id="goBtn" style="font-size:19px;padding:14px 34px">▶ Start Round 1</button>`;
+  /* VS splash auto-starts the round — FIGHT tap alone gets you fighting.
+     Tapping Start (or anywhere on the splash) skips the wait. */
+  let vsDone=false;const vsToken=++showVs.token;
+  const goRound=()=>{if(vsDone||phase!=="vs"||vsToken!==showVs.token)return;
+    vsDone=true;ov.hidden=true;ov.onclick=null;startRound();};
+  $("goBtn").onclick=goRound;
+  ov.onclick=goRound;
+  setTimeout(goRound,1700);
+  drawFrame(performance.now()/1000);
+}
+showVs.token=0;
+function startRound(){
+  const pc=CHARS[sel];
+  fitStage();preloadSprites();
+  P=makeFighter(pc,style,outfitSel[pc.id][style],W*(W<H?.36:.36),true);
+  CPU=makeFighter(cpuChar,cpuStyle,cpuOutfit,W*(W<H?.72:.70),false);
+  CPU.power*=[.78,1,1.22][difficulty]+ladderIdx*.03;
+  CPU.maxHp=Math.round(CPU.maxHp*([.9,1,1.12][difficulty]+ladderIdx*.02));CPU.hp=CPU.maxHp;
+  projectiles=[];particles=[];floaters=[];timer=60;combo=0;comboT=0;comboLabel="";hitstop=0;
+  phase="intro";phaseT=0;paused=false;
+  if(!rafId){lastTime=performance.now();rafId=requestAnimationFrame(loop);}
+}
+function endMatch(playerWon){
+  phase="matchEnd";
+  const ov=$("overlay");ov.hidden=false;ov.onclick=null;
+  const last=gameMode!=="ladder"||ladderIdx>=ladderOrder.length-1;
+  if(playerWon&&last&&gameMode==="ladder"){
+    ov.innerHTML=`<h2>🏆 CHAMPION!</h2>
+      <p>${CHARS[sel].name} beat the whole ladder! Champion of the dojo!</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="againBtn">↻ Play ladder again</button>
+        <button class="btn" id="changeBtn">Change fighter</button><button class="btn" id="menuBtn">Main menu</button></div>`;
+  }else if(playerWon){
+    ov.innerHTML=`<h2>YOU WIN! 🎉</h2>
+      <p>${CHARS[sel].name} takes it ${wins[0]}–${wins[1]}.${gameMode==="ladder"?" Next up: <b>"+CHARS[ladderOrder[ladderIdx+1]].name+"</b>":" Clean win!"}</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="nextBtn">${gameMode==="ladder"?"▶ Next opponent":"↻ Rematch"}</button>
+        <button class="btn" id="changeBtn">Change fighter</button><button class="btn" id="menuBtn">Main menu</button></div>`;
+  }else{
+    ov.innerHTML=`<h2>${cpuChar.name} WINS</h2>
+      <p>So close! ${wins[0]}–${wins[1]}. Shake it off and run it back.</p>
+      <div class="row" style="justify-content:center">
+        <button class="btn primary" id="retryBtn">↻ Rematch</button>
+        <button class="btn" id="changeBtn">Change fighter</button><button class="btn" id="menuBtn">Main menu</button></div>`;
+  }
+  const go=(id,fn)=>{const b=$(id);if(b)b.onclick=()=>{ov.hidden=true;fn();};};
+  go("nextBtn",()=>{if(gameMode==="ladder")ladderIdx++;startMatch();});
+  go("retryBtn",()=>startMatch());
+  go("againBtn",()=>startLadder());
+  go("changeBtn",()=>{exitLandscape();openSelect(gameMode);});
+  go("menuBtn",()=>{exitLandscape();showOnly("menuScreen");});
+}
+/* NEVER request fullscreen: inside the app's embedded webview it renders
+   as a black screen (Eric hit exactly that tapping LANDSCAPE). And the app
+   frame itself stays portrait when the phone rotates, so LANDSCAPE MODE
+   rotates the game inside the frame instead: body.ls-mode turns the whole
+   wrap 90deg with width/height swapped (see CSS). Eric taps LANDSCAPE,
+   turns the phone sideways, and the game fills the landscape screen.
+   Tapping the badge again (now reading PORTRAIT) rotates back. */
+let lsMode=false,lsFromPortrait=false,lsSize=null;
+/* Measure the ACTUAL visible container, in CSS px. Viewport units
+   (100dvh/dvw) are not trusted here: in the app webview they can span
+   the app header / area outside the visible frame, which clipped the
+   rotated game and left a huge empty purple half (Eric's screenshot).
+   visualViewport is the visible rect; client/inner sizes bound it. */
+function visibleSize(){
+  const vv=window.visualViewport,de=document.documentElement;
+  const ws=[vv&&vv.width,de.clientWidth,window.innerWidth].filter(x=>x>0);
+  const hs=[vv&&vv.height,de.clientHeight,window.innerHeight].filter(x=>x>0);
+  const w=Math.round(Math.min.apply(null,ws)),h=Math.round(Math.min.apply(null,hs));
+  return {w:w,h:h,
+    cx:Math.round((vv?vv.offsetLeft:0)+w/2),
+    cy:Math.round((vv?vv.offsetTop:0)+h/2)};
+}
+function applyLandscapeSize(size){
+  if(!lsMode)return;
+  let s=size||visibleSize();
+  /* The host frame may shrink to the rotated box after toggling; a
+     collapsed reading (same width, much shorter — or vice versa) is
+     that artifact, not a real resize, so keep the captured size and
+     let #lsSpacer hold the frame at the portrait height. */
+  if(lsSize&&!size){
+    if(s.h<lsSize.h*.8&&Math.abs(s.w-lsSize.w)<48)s=lsSize;
+    else if(s.w<lsSize.w*.8&&Math.abs(s.h-lsSize.h)<48)s=lsSize;
+  }
+  lsSize=s;
+  const st=document.body.style;
+  st.setProperty("--lw",s.h+"px");   /* logical width  = visible height */
+  st.setProperty("--lh",s.w+"px");   /* logical height = visible width  */
+  st.setProperty("--lcx",s.cx+"px"); /* center of the visible rect */
+  st.setProperty("--lcy",s.cy+"px");
+  const sp=$("lsSpacer");if(sp)sp.style.height=s.h+"px";
+}
+function clearLandscapeSize(){
+  lsSize=null;
+  const st=document.body.style;
+  ["--lw","--lh","--lcx","--lcy"].forEach(p=>st.removeProperty(p));
+  const sp=$("lsSpacer");if(sp)sp.style.height="";
+}
+function setLandscapeMode(on,quiet){
+  const ow=W,oh=H;
+  lsMode=on;
+  if(on){
+    lsFromPortrait=window.innerWidth<=window.innerHeight;
+    window.scrollTo(0,0);
+    /* capture the visible portrait size BEFORE rotating */
+    lsSize=visibleSize();
+  }
+  document.body.classList.toggle("ls-mode",on);
+  if(on){
+    applyLandscapeSize(lsSize);
+    /* re-assert after the host frame settles / tries to shrink */
+    requestAnimationFrame(()=>applyLandscapeSize());
+    setTimeout(()=>applyLandscapeSize(),120);
+    setTimeout(()=>applyLandscapeSize(),420);
+  }else clearLandscapeSize();
+  document.querySelectorAll(".landscapeBtn").forEach(b=>{
+    b.setAttribute("aria-pressed",on);
+    b.setAttribute("aria-label",on?"Portrait mode — turn phone upright"
+                                  :"Landscape mode — turn phone sideways");
+    const l=b.querySelector(".lsLbl");if(l)l.textContent=on?"PORTRAIT":"LANDSCAPE";
+  });
+  const rb=$("rotateToggleBtn");
+  rb.classList.toggle("on",on);
+  rb.setAttribute("aria-label",on?"Back to portrait mode"
+                                 :"Landscape mode — turn phone sideways");
+  if(!on)$("rotatePrompt").style.display="";
+  window.scrollTo(0,0);
+  const wrap=document.querySelector(".wrap");if(wrap)wrap.scrollTop=0;
+  if(!$("fightScreen").hidden){
+    fitStage(); /* stage now has the swapped logical size */
+    if(P&&CPU&&ow&&oh&&(W!==ow||H!==oh)){
+      [P,CPU].forEach(f=>{f.x*=W/ow;f.y=f.y>=oh*.85?GROUND:Math.min(GROUND,f.y*H/oh);});
+      projectiles.forEach(p=>{p.x*=W/ow;p.y*=H/oh;});
+      particles=[];floaters=[];
+    }
+    setTimeout(fitStage,380); /* after the rotate transition settles */
+  }
+  if(!quiet)showLandscapeTip(on
+    ?"↻ Landscape ON — now turn your phone sideways!"
+    :"📱 Portrait mode — turn your phone upright.");
+}
+/* If the frame ever does rotate to landscape on its own (some devices /
+   desktop resize), the CSS rotation would double up — turn it back off. */
+let lsResizeTimer=null;
+function onFrameResize(){
+  if(!lsMode)return;
+  /* Only a clearly-landscape frame means the host really rotated;
+     a near-square reading is the host shrinking to the rotated box. */
+  if(lsFromPortrait&&window.innerWidth>window.innerHeight*1.15){
+    setLandscapeMode(false,true);
+    showLandscapeTip("✅ Landscape — the arena fills the screen!");
+    return;
+  }
+  clearTimeout(lsResizeTimer);
+  lsResizeTimer=setTimeout(()=>{
+    applyLandscapeSize();
+    if(!$("fightScreen").hidden)fitStage();
+  },60);
+}
+addEventListener("resize",onFrameResize);
+addEventListener("orientationchange",onFrameResize);
+if(window.visualViewport)window.visualViewport.addEventListener("resize",onFrameResize);
+function tryLandscape(){
+  /* Fight start: keep whatever orientation mode is set, just refit. */
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+  setTimeout(fitStage,60);setTimeout(fitStage,350);
+}
+function exitLandscape(){
+  /* Leaving a match keeps the chosen orientation mode (Eric may still be
+     holding the phone sideways); only make sure we're not in fullscreen. */
+  try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen();}catch(e){}
+}
+$("rotateBtn").onclick=()=>setLandscapeMode(true);
+$("rotateToggleBtn").onclick=()=>setLandscapeMode(!lsMode);
+let lsTipTimer=null;
+function showLandscapeTip(text){
+  const tip=$("landscapeTip");
+  tip.textContent=text||(window.innerWidth>=window.innerHeight
+    ?"✅ You're in landscape — the arena fills the screen!"
+    :"📱↻ Tap LANDSCAPE, then turn your phone sideways!");
+  tip.hidden=false;
+  clearTimeout(lsTipTimer);
+  lsTipTimer=setTimeout(()=>{tip.hidden=true;},5000);
+}
+$("landscapeTip").onclick=()=>{$("landscapeTip").hidden=true;};
+document.querySelectorAll(".landscapeBtn").forEach(b=>b.onclick=e=>{
+  e.stopPropagation(); /* don't trigger Tap-to-Start underneath */
+  beep(740,.1,"square",.05);
+  setLandscapeMode(!lsMode);
+});
+$("rotateClose").onclick=()=>{$("rotatePrompt").style.display="none";};
+function quitToSelect(){
+  phase="idle";$("overlay").hidden=true;exitLandscape();showOnly("menuScreen");
+}
+$("quitBtn").onclick=quitToSelect;
+$("fightBtn").onclick=()=>{
+  beep(660,.12,"square",.05);
+  if(gameMode==="outfits"){showOnly("menuScreen");return;}
+  /* Start the fight FIRST, immediately — no tutorial detour, no fullscreen
+     ever (black screen in the webview). Orientation mode stays as set;
+     the in-fight prompt offers Landscape when playing in portrait. */
+  startLadder();
+  tryLandscape();
+};
+
+/* ---------- combat ---------- */
+function tryAttack(f,foe,type){
+  if(f.ko||phase!=="fight")return;
+  /* input buffering: tap the next combo move during this one and it
+     chains the instant the current move ends — Punch,Punch,Kick flows */
+  if(f.atk){if(type!=="power")f.buffered=type;return;}
+  if(f.hitT>0)return;
+  if(type==="blast"){
+    if(f.energy<25||f.cool>0)return;
+    f.energy-=25;f.atk="blast";f.atkT=0;f.cool=.55;f.blastAt=.16;
+    beep(f.isPlayer?660:440,.14,"sine",.04);
+    return;
+  }
+  if(type==="power"){
+    if(f.energy<50||f.powerT>0)return;
+    f.energy-=50;f.powerT=6;f.atk="power";f.atkT=0;
+    beep(220,.35,"sawtooth",.06);setTimeout(()=>beep(440,.3,"sawtooth",.06),90);
+    burst(f.x,f.y-spriteH(f)*.5,f.c.blast,30);
+    floaters.push({x:f.x,y:f.y-spriteH(f)-16,txt:"POWER UP! 🔥",col:"#ffc233",t:0});
+    return;
+  }
+  f.atk=type;f.atkT=0;
+  if(f.chain.length&&f.chainT>0)f.vx+=f.facing*150*U; /* step in, stay in range */
+  beep(type==="punch"?300:240,.06,"square",.03);
+  const reach=(type==="punch"?185:215)*U, dmg=(type==="punch"?6.5:9.5)*f.power*(f.powerT>0?1.35:1);
+  const dx=(foe.x-f.x)*f.facing, dy=Math.abs(foe.y-f.y);
+  if(dx>10&&dx<reach&&dy<spriteH(f)*.85){
+    setTimeout(()=>applyHit(f,foe,dmg,type),type==="punch"?115:165);
+  }
+}
+function applyHit(f,foe,dmg,type){
+  if(phase!=="fight"||foe.ko)return;
+  const blocked=foe.block&&foe.y>=GROUND-2;
+  /* ---- combo system: Punch→Punch→Kick launcher, air juggle, blast finisher ---- */
+  let finisher="",juggle=false;
+  if(!blocked){
+    juggle=foe.y<GROUND-34*U;
+    f.chain.push(type);if(f.chain.length>4)f.chain.shift();f.chainT=1.15;
+    const seq=f.chain.slice(-3).join(",");
+    if(seq==="punch,punch,kick"){finisher="kick";dmg*=1.65;}
+    else if(type==="blast"&&f.chain.length>=3){finisher="blast";dmg*=1.55;}
+    else if(juggle)dmg*=1.12;
+  }
+  const final=blocked?dmg*.12:dmg;
+  foe.hp=Math.max(0,foe.hp-final);
+  foe.energy=Math.min(100,foe.energy+(blocked?4:7));
+  f.energy=Math.min(100,f.energy+9);
+  if(!blocked){
+    foe.hitT=finisher?.52:juggle?.4:type==="kick"?.34:.24;
+    foe.vx=f.facing*(finisher?520:type==="kick"?384:228)*U;
+    if(finisher==="kick"){foe.vy=-640*U;hitstop=.07;shake=Math.max(shake,9);
+      burst(foe.x,foe.y-spriteH(foe)*.6,"#ffc233",34);
+      floaters.push({x:foe.x,y:foe.y-spriteH(foe)-44*U,txt:"👊👊🦶 KICK FINISHER!",col:"#ffc233",t:0});
+      beep(180,.22,"sawtooth",.09);f.chain=[];}
+    else if(finisher==="blast"){foe.vy=-520*U;hitstop=.08;shake=Math.max(shake,11);
+      burst(foe.x,foe.y-spriteH(foe)*.6,f.c.blast,44);
+      floaters.push({x:foe.x,y:foe.y-spriteH(foe)-44*U,txt:"✨ BLAST FINISHER!",col:f.c.blast,t:0});
+      beep(140,.3,"sawtooth",.1);f.chain=[];}
+    else if(juggle){foe.vy=Math.min(foe.vy,-470*U); /* pop them back up — keep juggling! */
+      floaters.push({x:foe.x,y:foe.y-spriteH(foe)-40*U,txt:"🪂 AIR JUGGLE!",col:"#9fd8ff",t:0});}
+    if(f.isPlayer){combo++;comboT=1.7;comboPop=1;
+      comboLabel=finisher==="kick"?"KICK FINISHER!":finisher==="blast"?"BLAST FINISHER!":
+        juggle?"AIR JUGGLE!":f.chain.join(" → ").toUpperCase();}}
+  else f.chain=[];
+  shake=Math.max(shake,blocked?2:5);
+  if(vibrationOn&&navigator.vibrate)navigator.vibrate(blocked?12:32);
+  beep(blocked?180:120,.1,"square",.07);
+  burst(foe.x-f.facing*30*U,foe.y-spriteH(foe)*.62,blocked?"#9fd8ff":f.c.blast,blocked?8:18);
+  floaters.push({x:foe.x,y:foe.y-spriteH(foe)-14,txt:blocked?"BLOCKED":"-"+Math.round(final),col:blocked?"#9fd8ff":"#fff",t:0});
+  if(foe.hp<=0){if(gameMode==="training"&&!foe.isPlayer){foe.hp=foe.maxHp;floaters.push({x:foe.x,y:foe.y-spriteH(foe)-16,txt:"Dummy reset! 🎯",col:"#57e85e",t:0});}else roundOver(f);}
+}
+function burst(x,y,col,n){
+  for(let i=0;i<n;i++)particles.push({x,y,vx:(Math.random()-.5)*420,vy:(Math.random()-.7)*420,life:.45+Math.random()*.3,t:0,col,r:2.5+Math.random()*4});
+}
+function roundOver(winner){
+  if(phase!=="fight")return;
+  phase="roundEnd";phaseT=0;
+  const loser=winner===P?CPU:P; loser.ko=true;loser.koT=0;loser.hp=Math.max(0,loser.hp);
+  dust(loser.x,GROUND+4,16,80*U);
+  wins[winner.isPlayer?0:1]++;
+  beep(523,.18,"square",.06);setTimeout(()=>beep(659,.18,"square",.06),150);setTimeout(()=>beep(784,.3,"square",.06),300);
+  burst(loser.x,loser.y-spriteH(loser)*.55,"#ffc233",40);
+}
+function dust(x,y,n,spread){
+  for(let i=0;i<n;i++)particles.push({kind:"dust",x:x+(Math.random()-.5)*spread,
+    y:y-Math.random()*4*U,vx:(Math.random()-.5)*144*U,vy:-(24+Math.random()*66)*U,
+    life:.5+Math.random()*.35,t:0,col:"232,205,165",r:(5+Math.random()*7)*U});
+}
+function updateFighter(f,foe,dt,input){
+  f.cool=Math.max(0,f.cool-dt); f.powerT=Math.max(0,f.powerT-dt);
+  if(f.chainT>0){f.chainT-=dt;if(f.chainT<=0)f.chain=[];}
+  f.landT=Math.max(0,f.landT-dt); if(f.ko)f.koT+=dt;
+  if(f.blastAt>0){f.blastAt-=dt;
+    if(f.blastAt<=0&&phase==="fight"){
+      projectiles.push({x:f.x+f.facing*62*U,y:f.y-spriteH(f)*.62,vx:f.facing*570*U,owner:f,
+        col:f.c.blast,r:19*U,dmg:11*f.power*(f.powerT>0?1.35:1)});
+      beep(f.isPlayer?880:520,.16,"sawtooth",.045);
+      burst(f.x+f.facing*62*U,f.y-spriteH(f)*.62,f.c.blast,14);
+      shake=Math.max(shake,2.5);
+    }}
+  f.energy=Math.min(100,f.energy+dt*2.2*(1+f.c.stats[3]*.06));
+  if(f.atk){f.atkT+=dt;const dur=f.atk==="kick"?.38:f.atk==="blast"?.34:f.atk==="power"?.4:.27;
+    if(f.atkT>=dur){f.atk=null;
+      if(f.buffered&&phase==="fight"&&!f.ko){const b=f.buffered;f.buffered=null;tryAttack(f,foe,b);}}}
+  f.block=!!input.block&&f.y>=GROUND-2&&!f.atk;
+  /* velocities are px/sec and every step is dt-scaled, so movement is
+     identical at 60Hz and 120Hz; acceleration eases in and out instead
+     of snapping between full speed and a dead stop */
+  const spd=f.speed*60*(f.powerT>0?1.25:1)*(f.block?0:1);
+  const grounded=f.y>=GROUND-2;
+  if(f.hitT>0){f.hitT-=dt;f.buffered=null;f.vx*=Math.exp(-5.5*dt);}
+  else if(!f.ko&&phase==="fight"){
+    const target=(input.left?-spd:0)+(input.right?spd:0);
+    const rate=grounded?(target!==0?17:15):6.5; /* firm ground, floaty air control */
+    f.vx+=(target-f.vx)*(1-Math.exp(-rate*dt));
+    if(grounded&&Math.abs(f.vx)>24)
+      f.walkPh+=dt*10*Math.min(1,Math.abs(f.vx)/(f.speed*60)); /* steps match speed */
+    if(input.jump&&!f.jumpHeld&&grounded){f.vy=-810*U;beep(500,.08,"sine",.03);}
+  }else if(grounded)f.vx*=Math.exp(-8*dt);
+  f.jumpHeld=!!input.jump;
+  const wasAir=f.y<GROUND-4, fallSpeed=f.vy;
+  f.vy+=2880*U*dt; f.x+=f.vx*dt; f.y+=f.vy*dt;
+  if(f.y>=GROUND){f.y=GROUND;
+    if(wasAir&&fallSpeed>240*U){f.landT=.2;dust(f.x,GROUND+4,9,44*U);}
+    f.vy=0;}
+  if(Math.abs(f.vx)>36&&f.y>=GROUND-2&&phase==="fight"){
+    f.dustT-=dt; if(f.dustT<=0){f.dustT=.16;dust(f.x-f.facing*16*U,GROUND+4,2,18*U);}}
+  const bd=fightBounds();
+  f.x=Math.max(bd.lo,Math.min(bd.hi,f.x));
+  /* always face the opponent, flipping on crossover — but never mid-
+     attack or mid-recoil, and with a small dead-zone so bodies pressed
+     together don't flip-flop. The visual turn squashes through in
+     updateAnim instead of mirror-popping. */
+  if(!f.ko&&phase==="fight"&&!f.atk&&f.hitT<=0){
+    const fdx=foe.x-f.x;
+    if(fdx>14*U)f.facing=1;else if(fdx<-14*U)f.facing=-1;
+  }
+  // body separation: fighters cannot occupy the same space or pile up.
+  // Minimum center distance from actual sprite widths; push both apart,
+  // and if one is pinned at a bound the other takes the full push.
+  const dx=foe.x-f.x;
+  const minDist=(spriteH(f)*(f.st==="chibi"?.66:.56)+spriteH(foe)*(foe.st==="chibi"?.66:.56))*.46;
+  if(Math.abs(dx)<minDist&&Math.abs(foe.y-f.y)<spriteH(f)*.55){
+    const dir=Math.sign(dx||(f.isPlayer?1:-1));
+    const push=(minDist-Math.abs(dx))/2*Math.max(.3,Math.min(1,dt*20)); /* glide apart */
+    f.x-=dir*push; foe.x+=dir*push;
+    const b2=fightBounds();
+    f.x=Math.max(b2.lo,Math.min(b2.hi,f.x)); foe.x=Math.max(b2.lo,Math.min(b2.hi,foe.x));
+    const dx2=foe.x-f.x;
+    if(Math.abs(dx2)<minDist*.82){ // one pinned at the wall: ease the other out
+      const need=(minDist-Math.abs(dx2))*Math.max(.3,Math.min(1,dt*20));
+      if(f.x<=b2.lo+1||f.x>=b2.hi-1)foe.x=Math.max(b2.lo,Math.min(b2.hi,foe.x+dir*need));
+      else if(foe.x<=b2.lo+1||foe.x>=b2.hi-1)f.x=Math.max(b2.lo,Math.min(b2.hi,f.x-dir*need));
+    }
+  }
+}
+function aiInput(dt){
+  const f=CPU,foe=P,inp={};
+  f.aiT-=dt;
+  const dist=Math.abs(foe.x-f.x), dir=foe.x>f.x?"right":"left", away=foe.x>f.x?"left":"right";
+  const aggro=[.45,.68,.88][difficulty]+ladderIdx*.035;
+  if(f.aiT<=0){
+    f.aiT=[.34,.24,.16][difficulty]*(0.7+Math.random()*.6);
+    f.aiMove=0;
+    const r=Math.random();
+    if(f.energy>=50&&r<.5)tryAttack(f,foe,"power");
+    else if(dist>330*U&&f.energy>=25&&r<aggro*.75)tryAttack(f,foe,"blast");
+    else if(dist<215*U&&f.chain.length&&f.chainT>0&&r<aggro*.8)
+      tryAttack(f,foe,f.chain.length>=2?(f.energy>=25&&Math.random()<.4?"blast":"kick"):"punch"); /* CPU combo chain */
+    else if(dist<195*U&&r<aggro)tryAttack(f,foe,Math.random()<.55?"punch":"kick");
+    else if(dist<215*U&&foe.atk&&r<.75)f.aiMove=2;           // block
+    else if(r<.12)f.aiMove=3;                               // jump
+    else if(dist>185*U)f.aiMove=1;                            // approach
+    else if(r<.3)f.aiMove=-1;                               // back off
+  }
+  if(f.aiMove===1)inp[dir]=true;
+  if(f.aiMove===-1)inp[away]=true;
+  if(f.aiMove===2)inp.block=true;
+  if(f.aiMove===3){inp.jump=true;inp[dir]=true;f.aiMove=1;}
+  if(dist>185*U&&f.aiMove!==2&&f.aiMove!==-1)inp[dir]=true;
+  return inp;
+}
+function playerInput(){
+  return {left:keys.left,right:keys.right,jump:keys.jump,block:keys.block};
+}
+function loop(now){
+  rafId=requestAnimationFrame(loop);
+  let dt=Math.min(.033,(now-lastTime)/1000);lastTime=now;
+  if(paused||$("fightScreen").hidden)return;
+  if(hitstop>0){hitstop-=dt;drawFrame(now/1000);return;} /* impact freeze on finishers */
+  const t=now/1000;
+  if(P&&CPU){updateAnim(P,dt,t);updateAnim(CPU,dt,t);}
+  if(phase==="intro"){phaseT+=dt;if(phaseT>1.5){phase="fight";beep(880,.15,"square",.06);}}
+  else if(phase==="fight"){
+    if(gameMode!=="training")timer-=dt;comboT-=dt;comboPop=Math.max(0,comboPop-dt*4);if(comboT<=0){combo=0;comboLabel="";}
+    updateFighter(P,CPU,dt,playerInput());
+    updateFighter(CPU,P,dt,gameMode==="training"?{}:aiInput(dt));
+    if(gameMode==="training")CPU.hp=Math.min(CPU.maxHp,CPU.hp+dt*7);
+    // projectiles
+    projectiles=projectiles.filter(pr=>{
+      pr.x+=pr.vx*dt;
+      const foe=pr.owner===P?CPU:P;
+      if(Math.abs(pr.x-foe.x)<52*U&&Math.abs(pr.y-(foe.y-spriteH(foe)*.55))<spriteH(foe)*.52){
+        applyHit(pr.owner,foe,pr.dmg,"blast");return false;
+      }
+      if(Math.random()<.7)particles.push({x:pr.x,y:pr.y,vx:-pr.vx*.12,vy:(Math.random()-.5)*120,life:.3,t:0,col:pr.col,r:4});
+      return pr.x>-30&&pr.x<W+30;
+    });
+    if(timer<=0&&gameMode!=="training"){timer=0;roundOver(P.hp===CPU.hp?(Math.random()<.5?P:CPU):(P.hp>CPU.hp?P:CPU));}
+  }
+  else if(phase==="roundEnd"){
+    phaseT+=dt;
+    [P,CPU].forEach(f=>{f.vy+=2880*U*dt;f.y=Math.min(GROUND,f.y+f.vy*dt);f.x+=f.vx*dt;f.vx*=Math.exp(-6.3*dt);
+      if(f.ko)f.koT+=dt;
+      const bd=fightBounds();f.x=Math.max(bd.lo,Math.min(bd.hi,f.x));});
+    if(phaseT>2.1){
+      if(wins[0]>=2||wins[1]>=2)endMatch(wins[0]>=2);
+      else{roundNum++;startRound();}
+    }
+  }
+  particles=particles.filter(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.kind==="dust"?-43:900)*dt;return p.t<p.life;});
+  floaters=floaters.filter(f=>{f.t+=dt;f.y-=dt*44;return f.t<.95;});
+  shake=Math.max(0,shake-dt*26);
+  drawFrame(t);
+}
+/* Animation pose: anticipation -> strike -> recover timing per move,
+   breathing idle, bounce-step walk, jump stretch, landing squash. */
+function poseFor(f,t){
+  const ph=f.isPlayer?0:2.1;
+  const grounded=f.y>=GROUND-2;
+  const p={bob:0,lift:0,lunge:0,rot:0,sx:1,sy:1,strike:0,kickArc:0,
+    cast:0,hit:f.hitT>0,ko:f.ko,block:f.block,kicking:false};
+  if(f.ko)return p;
+  const walking=Math.abs(f.vx)>36&&grounded&&!f.atk&&f.hitT<=0;
+  if(walking){
+    const s=Math.sin(f.walkPh);
+    p.bob=-Math.abs(s)*7.5*U;                 // bounce-step
+    p.rot=s*.055+f.vx*f.facing*.0002;         // rock + lean into the move
+    p.sy=1-Math.abs(Math.cos(f.walkPh))*.045;
+    p.sx=1+Math.abs(Math.cos(f.walkPh))*.03;
+  }else if(grounded&&!f.atk&&f.hitT<=0&&!f.block){
+    const br=Math.sin(t*3.4+ph);              // breathing idle
+    p.bob=br*2.6*U-1.2*U;
+    p.sy=1+br*.02; p.sx=1-br*.014;
+    p.rot=Math.sin(t*1.7+ph)*.022;           // gentle sway
+  }
+  if(!grounded){                              // jump: stretch up, tuck down
+    const rise=Math.max(-1,Math.min(1,-f.vy/(660*U)));
+    p.sy=1+rise*.075; p.sx=1-rise*.05;
+    p.rot=.07*rise+f.vx*f.facing*.00013;
+  }
+  if(f.landT>0){                              // landing squash spring
+    const k=f.landT/.2, sq=Math.sin(Math.min(1,k)*Math.PI)*.16;
+    p.sy*=1-sq; p.sx*=1+sq*.8; p.bob+=sq*10*U;
+  }
+  if(f.block){p.sy*=.93;p.sx*=1.04;p.bob+=4*U;p.rot-=.05;}
+  if(f.hitT>0){                               // hurt recoil
+    const k=ss(Math.min(1,f.hitT/.3));
+    p.lunge-=30*U*k; p.rot-=.16*k; p.sy*=1+.05*k; p.sx*=1-.04*k;
+    p.bob-=3*U*k;
+  }
+  if(f.atk==="punch"){
+    const T=f.atkT;
+    if(T<.07){const k=ss(T/.07);p.lunge-=11*U*k;p.rot-=.07*k;p.sy*=1-.04*k;}     // wind up
+    else if(T<.17){const k=ss((T-.07)/.10);p.lunge+=(-11+58*k)*U;p.rot+=(-.07+.19*k);
+      p.sx*=1+.11*k;p.sy*=1-.05*k;p.strike=k;}                                   // strike
+    else{const k=ss((T-.17)/.12);p.lunge+=47*U*(1-k);p.rot+=.12*(1-k);
+      p.strike=1-k;}                                                             // recover
+  }
+  if(f.atk==="kick"){
+    p.kicking=true;
+    const T=f.atkT;
+    if(T<.09){const k=ss(T/.09);p.lunge-=9*U*k;p.sy*=1-.09*k;p.sx*=1+.05*k;p.bob+=5*U*k;p.rot-=.06*k;}
+    else if(T<.22){const k=ss((T-.09)/.13);p.lunge+=(-9+66*k)*U;p.rot+=(-.06-.24*k);
+      p.sx*=1+.13*k;p.sy*=1-.04*k;p.lift-=13*U*k;p.strike=k;p.kickArc=k;}
+    else{const k=ss((T-.22)/.17);p.lunge+=57*U*(1-k);p.rot-=.30*(1-k);
+      p.lift-=13*U*(1-k);p.strike=1-k;p.kickArc=1-k;}
+  }
+  if(f.atk==="blast"){
+    const T=f.atkT;
+    if(T<.16){const k=ss(T/.16);p.cast=k;p.lunge-=8*U*k;p.sy*=1-.05*k;p.rot-=.05*k;} // charge
+    else{const k=Math.min(1,(T-.16)/.18);p.cast=1-k;p.lunge+=(-8-14*Math.sin(k*Math.PI))*U;
+      p.rot+=.08*Math.sin(k*Math.PI);p.strike=Math.sin(k*Math.PI);}              // fire recoil
+  }
+  if(f.atk==="power"){
+    const k=Math.sin(Math.min(1,f.atkT/.4)*Math.PI);
+    p.cast=k;p.sy*=1+.06*k;p.sx*=1-.03*k;p.rot-=.1*k;p.bob-=5*U*k;
+  }
+  return p;
+}
+function drawHUD(){
+  const wide=W>640, faceR=wide?30:0, pad=12;
+  const barW=Math.min(W*.37,430)-(wide?faceR*2+8:0);
+  function bar(x,y,w,h,frac,col,flip){
+    ctx.fillStyle="rgba(18,11,36,.78)";rr(ctx,x-3,y-3,w+6,h+6,9);ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.65)";ctx.lineWidth=1.6;rr(ctx,x-3,y-3,w+6,h+6,9);ctx.stroke();
+    ctx.fillStyle="#3a2a5e";rr(ctx,x,y,w,h,6);ctx.fill();
+    const fw=Math.max(0,w*Math.max(0,Math.min(1,frac)));
+    if(fw>2){const g=ctx.createLinearGradient(x,0,x+w,0);
+      g.addColorStop(0,col);g.addColorStop(1,"#ffe066");ctx.fillStyle=g;
+      rr(ctx,flip?x+w-fw:x,y,fw,h,6);ctx.fill();}
+  }
+  function face(f,cx,cy){
+    const rec=getSprite(f.c,f.st,f.outfit);
+    ctx.save();ctx.beginPath();ctx.arc(cx,cy,faceR,0,7);ctx.clip();
+    ctx.fillStyle="#241843";ctx.fillRect(cx-faceR,cy-faceR,faceR*2,faceR*2);
+    if(rec.ready)ctx.drawImage(rec.canvas,rec.canvas.width*.14,rec.canvas.height*.04,rec.canvas.width*.72,rec.canvas.height*.42,cx-faceR,cy-faceR,faceR*2,faceR*2);
+    ctx.restore();
+    ctx.strokeStyle="#ffc233";ctx.lineWidth=3;ctx.beginPath();ctx.arc(cx,cy,faceR,0,7);ctx.stroke();
+  }
+  const hpCol=f=>f.hp/f.maxHp>.45?"#57e85e":f.hp/f.maxHp>.22?"#ffc233":"#ff4d4d";
+  const lx=pad+(wide?faceR*2+6:0), rx=W-pad-(wide?faceR*2+6:0)-barW;
+  if(wide){face(P,pad+faceR,42);face(CPU,W-pad-faceR,42);}
+  bar(lx,14,barW,17,(P.dispHp===undefined?P.hp:P.dispHp)/P.maxHp,hpCol(P),false);
+  bar(rx,14,barW,17,(CPU.dispHp===undefined?CPU.hp:CPU.dispHp)/CPU.maxHp,hpCol(CPU),true);
+  bar(lx,38,barW*.68,10,(P.dispEn===undefined?P.energy:P.dispEn)/100,"#29b6ff",false);
+  bar(rx+barW*.32,38,barW*.68,10,(CPU.dispEn===undefined?CPU.energy:CPU.dispEn)/100,"#29b6ff",true);
+  const fs=Math.max(12,Math.min(17,W*.021));
+  ctx.font="900 "+fs+"px Nunito,sans-serif";ctx.fillStyle="#fff";
+  ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=4;
+  ctx.textAlign="left";
+  const pn=P.c.name+" · "+P.c.outfits[P.outfit][0];
+  ctx.strokeText(pn,lx+2,66);ctx.fillText(pn,lx+2,66);
+  ctx.textAlign="right";
+  const cn=CPU.c.name+" · "+CPU.c.outfits[CPU.outfit][0];
+  ctx.strokeText(cn,rx+barW-2,66);ctx.fillText(cn,rx+barW-2,66);
+  // timer
+  ctx.fillStyle="rgba(18,11,36,.85)";rr(ctx,W/2-34,10,68,50,13);ctx.fill();
+  ctx.strokeStyle="#ffc233";ctx.lineWidth=2.5;rr(ctx,W/2-34,10,68,50,13);ctx.stroke();
+  ctx.fillStyle="#fff";ctx.font="900 28px Nunito,sans-serif";ctx.textAlign="center";
+  ctx.fillText(Math.ceil(timer),W/2,46);
+  [[wins[0],lx+8,1],[wins[1],rx+barW-8,-1]].forEach(a=>{
+    for(let i=0;i<2;i++){ctx.fillStyle=i<a[0]?"#ffc233":"rgba(255,255,255,.3)";
+      ell(ctx,a[1]+a[2]*i*22,80,7.5,7.5);}
+  });
+  if(combo>=2){
+    const pop=1+comboPop*.35, fs2=Math.round((24*U+10)*pop);
+    ctx.textAlign="left";ctx.font="900 "+fs2+"px Nunito,sans-serif";
+    ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=6;
+    ctx.fillStyle=combo>=5?"#ff7a2f":"#ffc233";
+    const cTxt="👊 "+combo+" HIT COMBO!";
+    ctx.strokeText(cTxt,16,122);ctx.fillText(cTxt,16,122);
+    if(comboLabel){ctx.font="900 "+Math.round(14*U+5)+"px Nunito,sans-serif";ctx.fillStyle="#fff";
+      ctx.strokeText(comboLabel,18,146);ctx.fillText(comboLabel,18,146);}
+    /* combo timer bar — land the next hit before it drains */
+    const bw=Math.min(190,W*.3);
+    ctx.fillStyle="rgba(18,11,36,.75)";rr(ctx,16,154,bw,8,4);ctx.fill();
+    ctx.fillStyle="#ff4d8d";rr(ctx,16,154,bw*Math.max(0,Math.min(1,comboT/1.7)),8,4);ctx.fill();
+  }
+}
+function drawFrame(t){
+  ctx.save();
+  if(shake)ctx.translate(Math.sin(t*127.1)*shake*.55,Math.cos(t*149.3)*shake*.4);
+  drawArena(t);
+  if(P&&CPU){
+    drawSprite(CPU,t);drawSprite(P,t);
+    projectiles.forEach(pr=>{
+      const g=ctx.createRadialGradient(pr.x,pr.y,2,pr.x,pr.y,pr.r*2);
+      g.addColorStop(0,"#fff");g.addColorStop(.35,pr.col);g.addColorStop(1,pr.col+"00");
+      ctx.fillStyle=g;ell(ctx,pr.x,pr.y,pr.r*2,pr.r*1.6);
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=3*U;ctx.lineCap="round";
+      ctx.beginPath();ctx.moveTo(pr.x-Math.sign(pr.vx)*pr.r*1.4,pr.y);
+      ctx.lineTo(pr.x-Math.sign(pr.vx)*pr.r*3.4,pr.y);ctx.stroke();
+    });
+    particles.forEach(p=>{const k=1-p.t/p.life;
+      if(p.kind==="dust"){ctx.globalAlpha=.34*k;ctx.fillStyle="rgb("+p.col+")";
+        const rr2=p.r*(1.6-k*.6);ell(ctx,p.x,p.y,rr2,rr2*.62);}
+      else{ctx.globalAlpha=Math.max(0,k);ctx.fillStyle=p.col;ell(ctx,p.x,p.y,p.r,p.r);}});
+    ctx.globalAlpha=1;
+    floaters.forEach(f=>{ctx.globalAlpha=Math.max(0,1-f.t);ctx.font="900 "+Math.round(15+9*U)+"px Nunito,sans-serif";ctx.textAlign="center";
+      ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=4;ctx.strokeText(f.txt,f.x,f.y);
+      ctx.fillStyle=f.col;ctx.fillText(f.txt,f.x,f.y);});
+    ctx.globalAlpha=1;
+    drawHUD();
+    ctx.textAlign="center";
+    if(phase==="intro"){
+      const fs=Math.min(64,W*.11)*(.82+.18*ss(phaseT<.85?phaseT/.28:(phaseT-.85)/.28));
+      ctx.font=fs+"px Bungee,cursive";
+      ctx.strokeStyle="#7a2d6b";ctx.lineWidth=9;
+      const txt=phaseT<.85?"ROUND "+roundNum:"FIGHT!";
+      ctx.strokeText(txt,W/2,H*.42);ctx.fillStyle=phaseT<.85?"#fff":"#ffc233";ctx.fillText(txt,W/2,H*.42);
+      if(phaseT<.85){ctx.font="900 "+Math.round(15*U+6)+"px Nunito,sans-serif";
+        ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=5;
+        const aTxt=arena.icon+" "+arena.name;
+        ctx.strokeText(aTxt,W/2,H*.42+44*U);ctx.fillStyle="#fff";ctx.fillText(aTxt,W/2,H*.42+44*U);}
+    }
+    if(phase==="roundEnd"){
+      const fs=Math.min(76,W*.13)*(.82+.18*ss(phaseT/.3));
+      ctx.font=fs+"px Bungee,cursive";ctx.strokeStyle="#7a2d6b";ctx.lineWidth=10;
+      ctx.strokeText("K.O.!",W/2,H*.42);ctx.fillStyle="#ffc233";ctx.fillText("K.O.!",W/2,H*.42);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- input ---------- */
+const KEYMAP={ArrowLeft:"left",KeyA:"left",ArrowRight:"right",KeyD:"right",
+  ArrowUp:"jump",KeyW:"jump",ArrowDown:"block",KeyS:"block"};
+addEventListener("keydown",e=>{
+  if($("fightScreen").hidden)return;
+  if(KEYMAP[e.code]){keys[KEYMAP[e.code]]=true;e.preventDefault();}
+  if(e.repeat)return;
+  if(e.code==="KeyJ")tryAttack(P,CPU,"punch");
+  if(e.code==="KeyK")tryAttack(P,CPU,"kick");
+  if(e.code==="KeyL")tryAttack(P,CPU,"blast");
+  if(e.code==="KeyU"||e.code==="Space"){tryAttack(P,CPU,"power");e.preventDefault();}
+});
+addEventListener("keyup",e=>{if(KEYMAP[e.code])keys[KEYMAP[e.code]]=false;});
+document.querySelectorAll(".tbtn").forEach(b=>{
+  const k=b.dataset.k;
+  const on=e=>{e.preventDefault();b.classList.add("down");
+    if(["left","right","jump","block"].includes(k))keys[k]=true;
+    else if(P&&CPU)tryAttack(P,CPU,k);};
+  const off=e=>{e.preventDefault();b.classList.remove("down");
+    if(["left","right","jump","block"].includes(k))keys[k]=false;};
+  b.addEventListener("pointerdown",on);
+  b.addEventListener("pointerup",off);
+  b.addEventListener("pointerleave",off);
+  b.addEventListener("pointercancel",off);
+  b.addEventListener("contextmenu",e=>e.preventDefault());
+});
+
+/* ---------- screens: startup / menu / options / how to play ---------- */
+const SCREENS=["startupScreen","menuScreen","optionsScreen","howScreen","selectScreen","fightScreen"];
+function showOnly(id){SCREENS.forEach(x=>$(x).hidden=x!==id);window.scrollTo(0,0);
+  const wrap=document.querySelector(".wrap");if(wrap)wrap.scrollTop=0;
+  if(lsMode){applyLandscapeSize();requestAnimationFrame(()=>applyLandscapeSize());}}
+function setStyle(v){
+  style=v;
+  document.querySelectorAll("#styleSeg button").forEach(b=>b.classList.toggle("on",b.dataset.style===v));
+  document.querySelectorAll("#optStylePick button").forEach(b=>{
+    b.classList.toggle("sel",b.dataset.style===v);
+    b.querySelector("span").textContent=(b.dataset.style===v?"✓ ":"")+v.toUpperCase().replace(v.toUpperCase(),b.dataset.style.toUpperCase());
+  });
+  renderAll();renderOpp();
+}
+function setDiff(v){
+  difficulty=v;
+  document.querySelectorAll("#diffSeg button,#optDiffSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.diff===v));
+}
+const MODE_TITLES={fight:'QUICK <span class="y">FIGHT</span>',ladder:'LADDER — CHOOSE YOUR <span class="y">FIGHTER</span>',
+ versus:'VERSUS — PICK <span class="y">BOTH SIDES</span>',training:'TRAINING — CHOOSE YOUR <span class="y">FIGHTER</span>',
+ outfits:'PICK AN <span class="y">OUTFIT</span>'};
+function renderOpp(){
+  $("oppRow").innerHTML=CHARS.map((c,i)=>
+   `<button class="oppBtn ${i===oppSel?'sel':''}" data-i="${i}" aria-label="Opponent ${c.name}">
+      <img src="${art(c,style,outfitSel[c.id][style])}" alt=""><span>${c.name}</span></button>`).join("");
+  document.querySelectorAll(".oppBtn").forEach(b=>b.onclick=()=>{oppSel=+b.dataset.i;renderOpp();beep(520,.07,"square",.04);});
+}
+function openSelect(mode){
+  gameMode=mode;phase="idle";$("overlay").hidden=true;
+  $("selectTitle").innerHTML=MODE_TITLES[mode]||MODE_TITLES.ladder;
+  $("oppWrap").hidden=!(mode==="versus"||mode==="training");
+  $("fightBtn").textContent=mode==="outfits"?"✓ DONE — BACK TO MENU":
+    mode==="training"?"START TRAINING 🎯":mode==="versus"?"VERSUS — FIGHT! ⚔️":
+    mode==="fight"?"FIGHT! 🥊":"START LADDER 🏆";
+  if(oppSel===sel)oppSel=(sel+1)%CHARS.length;
+  renderAll();renderOpp();showOnly("selectScreen");
+}
+function openHow(){showOnly("howScreen");}
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>{
+  beep(440,.08,"square",.04);
+  if(pendingStart){const fn=pendingStart;pendingStart=null;fn();}
+  else showOnly("menuScreen");
+});
+$("tapStartBtn").onclick=()=>{beep(784,.14,"square",.06);startMusic();showOnly("menuScreen");};
+$("startupScreen").addEventListener("click",e=>{if(e.target.id!=="tapStartBtn")$("tapStartBtn").click();});
+document.querySelectorAll(".mbtn[data-mode]").forEach(b=>b.onclick=()=>{beep(587,.1,"square",.05);openSelect(b.dataset.mode);});
+$("menuHowBtn").onclick=()=>{beep(587,.1,"square",.05);openHow();};
+$("menuSettingsBtn").onclick=()=>{beep(587,.1,"square",.05);showOnly("optionsScreen");};
+$("selectBackBtn").onclick=()=>showOnly("menuScreen");
+segWire("optDiffSeg","diff",v=>setDiff(+v));
+document.querySelectorAll("#optStylePick button").forEach(b=>b.onclick=()=>{setStyle(b.dataset.style);beep(659,.09,"square",.05);});
+function wireSlider(id,out,key,fn){
+  $(id).addEventListener("input",e=>{vols[key]=e.target.value/100;$(out).textContent=e.target.value;if(fn)fn();});
+}
+wireSlider("musicVol","musicOut","music",startMusic);
+wireSlider("soundVol","soundOut","sound");
+wireSlider("sfxVol","sfxOut","sfx",()=>beep(700,.08,"square",.05));
+function wireToggle(id,get,set){
+  $(id).onclick=()=>{const v=!get();set(v);$(id).textContent=v?"ON":"OFF";
+    $(id).classList.toggle("on",v);$(id).setAttribute("aria-pressed",v);beep(v?720:360,.08,"square",.05);};
+}
+wireToggle("vibToggle",()=>vibrationOn,v=>{vibrationOn=v;if(v&&navigator.vibrate)navigator.vibrate(25);});
+wireToggle("tutToggle",()=>tutorialOn,v=>tutorialOn=v);
+$("ctlEditBtn").onclick=()=>{
+  const k=$("ctlKeys"),open=k.hidden;k.hidden=!open;
+  $("ctlEditBtn").textContent=open?"⌄ HIDE":"› EDIT";
+  $("ctlEditBtn").setAttribute("aria-expanded",open);
+};
+$("optResetBtn").onclick=()=>{
+  [["musicVol","musicOut","music",80],["soundVol","soundOut","sound",70],["sfxVol","sfxOut","sfx",65]]
+   .forEach(([id,out,key,v])=>{$(id).value=v;$(out).textContent=v;vols[key]=v/100;});
+  setDiff(1);setStyle("chibi");startMusic();beep(523,.12,"square",.05);
+};
+/* gentle dojo music loop (starts on Tap to Start, a user gesture) */
+let musicTimer=null,musicStep=0;
+const NOTES=[523,587,659,784,659,587,523,440,523,587,659,880,784,659,587,523];
+function startMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  if(vols.music<=0||!soundOn)return;
+  musicTimer=setInterval(()=>{
+    if(!soundOn||vols.music<=0)return;
+    try{
+      AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+      if(AC.state==="suspended")AC.resume();
+      const o=AC.createOscillator(),gn=AC.createGain();
+      o.type="triangle";o.frequency.value=NOTES[musicStep++%NOTES.length];
+      gn.gain.setValueAtTime(.05*vols.music*vols.sound,AC.currentTime);
+      gn.gain.exponentialRampToValueAtTime(.001,AC.currentTime+.42);
+      o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+.45);
+    }catch(e){}
+  },460);
+}
+</script>
+<script>document.querySelectorAll("[data-a]").forEach(function(e){e.src=A(e.dataset.a)});</script><!-- Real view counter (GitHub copy only) -->
+<p id="view-counter" style="text-align:center;font-size:12px;color:#888;margin:24px 0 8px;">Views: <span id="view-count">&hellip;</span></p>
+<script>
+(function(){var el=document.getElementById('view-count');if(!el)return;var c=new AbortController();var t=setTimeout(function(){c.abort()},15000);fetch('https://countapi.mileshilliard.com/api/v1/hit/ejyoungr-hash-mini-masters',{signal:c.signal}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);el.textContent=Number(d.value).toLocaleString()}).catch(function(){clearTimeout(t);el.textContent='\u2013'})})();
+</script>
+</body>
+</html>
