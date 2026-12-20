@@ -10,8 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Mini Masters">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
 <!-- Arena backgrounds: explicit preloads so every export ships all 5 stages -->
 <title>Mini Masters</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -2167,8 +2168,15 @@ function startMusic(){
    window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});
  var deferred=null,btn=document.getElementById("installBtn");
  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;btn.hidden=false;});
- btn.addEventListener("click",function(){if(!deferred)return;deferred.prompt();
-   deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});});
+ btn.addEventListener("click",function(){
+   if(deferred){deferred.prompt();
+     deferred.userChoice.then(function(){deferred=null;btn.hidden=true;});}
+   else alert("To install: tap Chrome's \u22ee menu (top right), then \u201cInstall app\u201d or \u201cAdd to Home screen\u201d.");});
+ setTimeout(function(){
+   if(!deferred && window.self===window.top &&
+      !window.matchMedia("(display-mode: fullscreen)").matches &&
+      !window.matchMedia("(display-mode: standalone)").matches)btn.hidden=false;
+ },4000);
  window.addEventListener("appinstalled",function(){btn.hidden=true;deferred=null;});
  if(window.matchMedia("(display-mode: fullscreen)").matches||
     window.matchMedia("(display-mode: standalone)").matches)btn.hidden=true;
