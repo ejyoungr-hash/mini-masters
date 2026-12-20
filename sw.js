@@ -1,5 +1,5 @@
 // Mini Masters service worker — offline play, updates on next open.
-const CACHE = "mini-masters-v1.3.2";
+const CACHE = "mini-masters-v1.3.3";
 const CORE = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon.svg","./icon-maskable.svg",
  "./assets-1.js","./assets-2.js","./assets-3.js","./assets-4.js","./assets-5.js","./assets-6.js",
  "./assets-7.js","./assets-8.js","./assets-9.js","./assets-10.js","./assets-14.js","./assets-12.js","./assets-13.js","./assets-15.js"];
