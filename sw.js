@@ -1,8 +1,8 @@
 // Mini Masters service worker — offline play, updates on next open.
-const CACHE = "mini-masters-v1.9.3";
+const CACHE = "mini-masters-v1.9.7";
 const CORE = ["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png","./icon-maskable-512.png","./icon.svg","./icon-maskable.svg",
  "./assets-1.js","./assets-2.js","./assets-3.js","./assets-4.js","./assets-5.js","./assets-6.js",
- "./assets-7.js","./assets-8.js","./assets-9.js","./assets-10.js","./assets-14.js","./assets-12.js","./assets-13.js","./assets-15.js","./assets-16.js","./assets-17.js","./assets-18.js","./assets-19.js","./assets-20.js","./assets-21.js","./assets-22.js","./assets-23.js","./assets-24.js","./assets-25.js","./assets-26.js","./assets-27.js","./assets-28.js","./assets-29.js","./assets-30.js","./assets-31.js","./assets-32.js","./assets-33.js","./assets-34.js","./assets-35.js","./assets-36.js","./assets-37.js","./assets-38.js"];
+ "./assets-7.js","./assets-8.js","./assets-9.js","./assets-10.js","./assets-14.js","./assets-12.js","./assets-13.js","./assets-15.js","./assets-16.js","./assets-17.js","./assets-18.js","./assets-19.js","./assets-20.js","./assets-21.js","./assets-22.js","./assets-23.js","./assets-24.js","./assets-25.js","./assets-26.js","./assets-27.js","./assets-28.js","./assets-29.js","./assets-30.js","./assets-31.js","./assets-32.js","./assets-33.js","./assets-34.js","./assets-35.js","./assets-36.js","./assets-37.js","./assets-38.js","./assets-39.js"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(CORE.map(u => c.add(u)))).then(() => self.skipWaiting()));
 });
