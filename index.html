@@ -1231,9 +1231,9 @@ body.ls-mode #selectScreen .arenaTile span{font-size:9.5px;padding:2px 0 3px}
     </svg><span class="lsLbl">LANDSCAPE</span></button>
   <div class="banner"><h1>MINI DOJO<br>MAYHEM</h1><p>12 FIGHTERS · CHIBI OR ANIME</p></div>
   <div class="heroRow">
-    <img class="heroSide" src=window.__D[0] alt="Poppy">
-    <div class="aura"><img class="heroMain" src=window.__D[1] alt="Big-E in his orange gi and Westchester cap, salt-and-pepper beard"></div>
-    <img class="heroSide" src=window.__D[2] alt="G-Unit in his red hoodie and beige cap">
+    <img class="heroSide" data-d="0" alt="Poppy">
+    <div class="aura"><img class="heroMain" data-d="1" alt="Big-E in his orange gi and Westchester cap, salt-and-pepper beard"></div>
+    <img class="heroSide" data-d="2" alt="G-Unit in his red hoodie and beige cap">
   </div>
   <button class="tapStart" id="tapStartBtn">TAP TO START</button>
   <div class="ver">12 fighters · Chibi or Anime · 4 outfits each · 6 arenas &nbsp;·&nbsp; Ver. 2.0.9</div>
@@ -1262,9 +1262,9 @@ body.ls-mode #selectScreen .arenaTile span{font-size:9.5px;padding:2px 0 3px}
       <button class="mbtn mb-settings" id="menuSettingsBtn"><span class="ic">⚙️</span><span>Settings<small>Sound, difficulty, style</small></span><span class="arr">›</span></button>
     </nav>
     <div class="menuCast" aria-hidden="true">
-      <img class="sml" src=window.__D[0] alt="">
-      <img class="big" src=window.__D[1] alt="">
-      <img class="sml" src=window.__D[3] alt="">
+      <img class="sml" data-d="0" alt="">
+      <img class="big" data-d="1" alt="">
+      <img class="sml" data-d="3" alt="">
     </div>
   </div>
   <div class="ver">12 fighters · Chibi or Anime · 4 outfits each · 6 arenas — pick one or go Random!<div class="rotateTip">📱 Tip: tap LANDSCAPE (top right), then turn your phone sideways!</div></div>
@@ -1276,7 +1276,7 @@ body.ls-mode #selectScreen .arenaTile span{font-size:9.5px;padding:2px 0 3px}
   <div class="optWrap">
     <div class="mascot">
       <div><p class="bubble">Ready to train!</p><div class="catName">Big-E</div></div>
-      <img src=window.__D[1] alt="Big-E — Westchester cap and salt-and-pepper beard">
+      <img data-d="1" alt="Big-E — Westchester cap and salt-and-pepper beard">
     </div>
     <div class="optGrid">
       <div class="optCard"><div class="optLbl"><span class="ic" style="background:#ff4d8d">🎵</span>Music</div>
@@ -1297,8 +1297,8 @@ body.ls-mode #selectScreen .arenaTile span{font-size:9.5px;padding:2px 0 3px}
         </div></div>
       <div class="optCard styleCard"><div class="optLbl"><span class="ic" style="background:#a64dff">🎨</span>Style</div>
         <div class="stylePick" id="optStylePick">
-          <button data-style="chibi" class="sel"><img src=window.__D[1] alt="Big-E chibi"><span>✓ CHIBI</span></button>
-          <button data-style="anime"><img src=window.__D[4] alt="Big-E anime"><span>ANIME</span></button>
+          <button data-style="chibi" class="sel"><img data-d="1" alt="Big-E chibi"><span>✓ CHIBI</span></button>
+          <button data-style="anime"><img data-d="4" alt="Big-E anime"><span>ANIME</span></button>
         </div></div>
       <div class="optCard ctlCard"><div class="optLbl"><span class="ic" style="background:#1463c9">🎮</span>Controls</div>
         <div class="seg" id="modeSeg" role="group" aria-label="Desktop or Mobile controls">
@@ -5931,5 +5931,5 @@ document.addEventListener("visibilitychange",()=>{musicTabHidden=document.hidden
 <script>
 (function(){var el=document.getElementById('view-count');if(!el)return;var c=new AbortController();var t=setTimeout(function(){c.abort()},15000);fetch('https://countapi.mileshilliard.com/api/v1/hit/ejyoungr-hash-mini-masters',{signal:c.signal}).then(function(r){return r.json()}).then(function(d){clearTimeout(t);el.textContent=Number(d.value).toLocaleString()}).catch(function(){clearTimeout(t);el.textContent='\u2013'})})();
 </script>
-</body>
+<script>document.querySelectorAll("img[data-d]").forEach(function(i){i.src=window.__D[+i.dataset.d].replace("data:application/octet-stream","data:image/jpeg")});</script></body>
 </html>
